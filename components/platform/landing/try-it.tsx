@@ -87,7 +87,7 @@ function isDone(k: TaskKey, e: Edits): boolean {
   }
 }
 
-const slugOf = (name: string) =>
+export const slugOf = (name: string) =>
   name
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
@@ -101,12 +101,15 @@ export function TryIt({
   state,
   onPick,
   demoUrl,
+  onName,
 }: {
   /** Lo que el visitante armó en "Arma tu sitio". */
   state: DemoState;
   /** Cambia la selección (también la de "Arma tu sitio"). */
   onPick: (presetId: string) => void;
   demoUrl: string | null;
+  /** Avisa el nombre que escribió (ya sin teclear), para "Que te encuentren". */
+  onName?: (name: string) => void;
 }) {
   const [e, setE] = useState<Edits>(INITIAL);
   const [userUrl, setUserUrl] = useState("");
@@ -191,9 +194,12 @@ export function TryIt({
 
   /* El correo se regenera cuando dejas de escribir el nombre, no en cada tecla. */
   useEffect(() => {
-    const t = setTimeout(() => setMailName(brandName), 450);
+    const t = setTimeout(() => {
+      setMailName(brandName);
+      onName?.(brandName);
+    }, 450);
     return () => clearTimeout(t);
-  }, [brandName]);
+  }, [brandName, onName]);
 
   /* El correo se mide al cargar y cuando cambia el tamaño de la pantalla (también se encoge). */
   const fitMail = useCallback(() => {
