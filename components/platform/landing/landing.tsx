@@ -27,7 +27,8 @@ import {
 } from "@/lib/demo-plan";
 import { ContactForm } from "./contact-form";
 import { SampleStore } from "./sample-store";
-import { TryIt } from "./try-it";
+import { TryIt, slugOf } from "./try-it";
+import { FindIt } from "./find-it";
 import styles from "./landing.module.css";
 
 /**
@@ -111,6 +112,7 @@ export function PlatformLanding({
 }) {
   const [state, setState] = useState<DemoState>(PRESET.catalog ?? ALL_OFF);
   const [note, setNote] = useState("");
+  const [brand, setBrand] = useState("Tu Marca");
   const photoRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
   const winRef = useRef<HTMLDivElement>(null);
@@ -358,6 +360,7 @@ export function PlatformLanding({
             <TryIt
               state={state}
               demoUrl={demoUrl}
+              onName={setBrand}
               onPick={(id) => {
                 setState(PRESET[id]);
                 setNote("");
@@ -366,32 +369,40 @@ export function PlatformLanding({
           </div>
         </section>
 
+        <section className={`${styles.sec} ${styles.found}`} id="que-te-encuentren" aria-labelledby="encuentren-title">
+          <div className={styles.wrap}>
+            <FindIt brand={brand} domain={`${slugOf(brand)}.co`} state={state} />
+          </div>
+        </section>
+
         {hasContact && (
           <section className={`${styles.sec} ${styles.contact}`} id="contacto" aria-labelledby="contacto-title">
-            <div className={`${styles.wrap} ${styles.contactGrid}`}>
-              <div>
-                <h2 id="contacto-title" className={styles.h2}>
-                  Hablemos de tu café.
-                </h2>
-                <p className={styles.lead}>
-                  Cuéntanos de tu marca y te escribimos para armar tu sitio contigo.
-                </p>
-                <div className={styles.direct}>
-                  {whatsapp && (
-                    <a className={styles.btnDark} href={whatsappHref(whatsapp, state)} target="_blank" rel="noopener">
-                      <MessageCircle className={styles.btnIcon} aria-hidden="true" strokeWidth={1.75} />
-                      Escríbenos por WhatsApp
-                    </a>
-                  )}
-                  {contactEmail && (
-                    <p className={styles.directLine}>
-                      O al correo <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
-                    </p>
-                  )}
-                  <p className={styles.directPlace}>Desde Bogotá, para cafés de todo el país.</p>
-                </div>
-              </div>
+            <div className={styles.wrap}>
+              <h2 id="contacto-title" className={styles.h2}>
+                Hablemos de tu café.
+              </h2>
               {contactEmail && <ContactForm state={state} labels={LABELS} />}
+              <div className={styles.letterAlt}>
+                {whatsapp && (
+                  <a
+                    className={contactEmail ? styles.btnLineDark : styles.btnDark}
+                    href={whatsappHref(whatsapp, state)}
+                    target="_blank"
+                    rel="noopener"
+                  >
+                    <MessageCircle className={styles.btnIcon} aria-hidden="true" strokeWidth={1.75} />
+                    {contactEmail ? "Prefiero WhatsApp" : "Escríbenos por WhatsApp"}
+                  </a>
+                )}
+                <p>
+                  {contactEmail && (
+                    <>
+                      Correo: <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.{" "}
+                    </>
+                  )}
+                  Desde Bogotá, para cafés de todo el país.
+                </p>
+              </div>
             </div>
           </section>
         )}

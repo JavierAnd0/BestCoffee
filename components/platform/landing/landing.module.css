@@ -1234,29 +1234,146 @@
   border-radius: 32px 32px 0 0;
 }
 
+/* ── que te encuentren ─────────────────────── */
+.found {
+  background: var(--paper);
+}
+
 /* ── contacto ─────────────────────────────── */
 .contact {
   background: var(--cream);
 }
 
-.contactGrid {
-  display: grid;
-  gap: 36px;
-}
-
-@media (min-width: 1000px) {
-  .contactGrid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    gap: 64px;
-    align-items: start;
-  }
-}
-
-.direct {
-  display: grid;
-  justify-items: start;
-  gap: 14px;
+/* La carta: una frase que el visitante completa, con los campos como renglones. */
+.letter {
   margin-top: 28px;
+  max-width: 1040px;
+}
+
+.letterText {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 3.4vw, 2.6rem);
+  line-height: 1.75;
+  letter-spacing: -0.02em;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.blank {
+  display: inline-block;
+  max-width: 100%;
+  min-width: 5ch;
+  field-sizing: content;
+  margin: 0;
+  padding: 0 0.12em;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: 1.2;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid rgba(31, 21, 13, 0.28);
+  border-radius: 0;
+  vertical-align: baseline;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.blank::placeholder {
+  color: rgba(93, 81, 70, 0.55);
+}
+
+.blank:hover {
+  border-bottom-color: rgba(31, 21, 13, 0.5);
+}
+
+.page .blank:focus-visible,
+.blank:focus {
+  outline: none;
+  border-radius: 0;
+  border-bottom-color: var(--copper);
+  background-color: rgba(200, 118, 61, 0.08);
+}
+
+.blank:user-invalid {
+  border-bottom-color: #b54129;
+}
+
+/* Un campo y su signo de puntuación no se separan al cortar la línea. */
+.keep {
+  white-space: nowrap;
+}
+
+.letterWish {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.letterChange {
+  font-size: 0.6em;
+  color: var(--copper);
+  text-decoration: none;
+  vertical-align: 0.2em;
+}
+
+.letterChange:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.letterMore {
+  display: grid;
+  gap: 6px;
+  margin-top: 28px;
+  max-width: 640px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.letterMore textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid rgba(31, 21, 13, 0.28);
+  padding: 6px 2px;
+  min-height: 2.6em;
+  field-sizing: content;
+  resize: none;
+  transition: border-color 0.2s;
+}
+
+.letterMore textarea:focus {
+  outline: none;
+  border-bottom-color: var(--copper);
+}
+
+.letter .btnDark {
+  margin-top: 32px;
+}
+
+.letterAlt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.letterAlt a:not([class]) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(200, 118, 61, 0.6);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
 }
 
 .btnIcon {
@@ -1265,124 +1382,21 @@
   margin: 0 10px 0 -4px;
 }
 
-.directLine {
-  font-size: 16px;
+.letterDone {
+  margin-top: 28px;
+  max-width: 40em;
+  font-size: 18px;
   color: var(--ink-soft);
 }
 
-.directLine a {
-  color: var(--ink);
-  text-decoration: underline;
-  text-decoration-color: rgba(200, 118, 61, 0.6);
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-  overflow-wrap: anywhere;
-  transition: text-decoration-color 0.2s;
-}
-
-.directLine a:hover {
-  text-decoration-color: var(--copper);
-}
-
-.directPlace {
-  font-size: 14.5px;
-  color: var(--ink-soft);
-}
-
-.form,
-.formDone {
-  padding: 20px;
-  border-radius: 30px;
-  background: var(--paper);
-  box-shadow: 0 30px 60px -40px rgba(18, 12, 8, 0.45), inset 0 0 0 1px var(--line);
-}
-
-@media (min-width: 600px) {
-  .form,
-  .formDone {
-    padding: 28px;
-    border-radius: 38px;
-  }
-}
-
-.form .btnDark {
-  margin-top: 18px;
-  width: 100%;
-}
-
-.formPicked {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: var(--cream);
-  font-size: 14.5px;
-  color: var(--ink);
-}
-
-.formPicked span {
-  width: 100%;
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.formPicked a {
-  margin-left: auto;
-  color: var(--copper);
-  font-weight: 500;
-}
-
-.formDoneTitle {
+.letterDoneTitle {
   font-family: var(--display);
-  font-weight: 700;
-  font-size: 28px;
+  font-weight: 600;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
   line-height: 1.05;
   letter-spacing: -0.03em;
-  margin-bottom: 8px;
-}
-
-.formGrid {
-  display: grid;
-  gap: 12px;
-  margin-top: 18px;
-}
-
-@media (min-width: 520px) {
-  .formGrid {
-    grid-template-columns: 1fr 1fr;
-  }
-  .fieldWide {
-    grid-column: 1 / -1;
-  }
-}
-
-.field {
-  display: grid;
-  gap: 5px;
-  font-size: 13px;
-  color: var(--ink-soft);
-}
-
-.field input,
-.field textarea {
-  width: 100%;
-  font: inherit;
-  font-size: 16px;
   color: var(--ink);
-  background: #fff;
-  border: 1px solid rgba(31, 21, 13, 0.18);
-  border-radius: 10px;
-  padding: 11px 12px;
-  resize: vertical;
-}
-
-.field input:focus,
-.field textarea:focus {
-  outline: 2px solid var(--copper);
-  outline-offset: 0;
-  border-color: transparent;
+  margin-bottom: 10px;
 }
 
 .trap {

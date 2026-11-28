@@ -1,0 +1,330 @@
+/* "Que te encuentren": la marca del visitante en una búsqueda y en una respuesta de IA. */
+
+.root {
+  display: grid;
+  gap: 40px;
+}
+
+@media (min-width: 760px) {
+  .root {
+    gap: 56px;
+  }
+}
+
+/* ── la búsqueda ── */
+.scene {
+  display: grid;
+  gap: 16px;
+}
+
+.query {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 64px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--cream);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 3.2vw, 1.6rem);
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.query span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.glass {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.05em;
+  margin-left: 3px;
+  vertical-align: -0.16em;
+  background: var(--copper);
+  animation: blink 1s steps(1) infinite;
+}
+
+.root[data-done] .caret {
+  animation: blink 1s steps(1) 2 forwards;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── las dos respuestas ── */
+.answers {
+  display: grid;
+  gap: 16px;
+}
+
+@media (min-width: 900px) {
+  .answers {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+  }
+}
+
+.card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--cream);
+  transition:
+    opacity 0.7s var(--ease),
+    transform 0.7s var(--ease),
+    filter 0.7s var(--ease);
+}
+
+@media (min-width: 600px) {
+  .card {
+    padding: 28px;
+  }
+}
+
+/* Solo se esconden si el JS ya corrió y la búsqueda no ha terminado. */
+.root[data-wait] .card {
+  opacity: 0;
+  transform: translateY(14px);
+  filter: blur(6px);
+  transition: none;
+}
+
+.root[data-done] .card:nth-child(2) {
+  transition-delay: 0.14s;
+}
+
+.where {
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fav {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--copper);
+  color: var(--paper);
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.siteText {
+  display: grid;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.siteName {
+  font-size: 14.5px;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.siteUrl {
+  font-size: 13px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.desc,
+.reply {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.reply {
+  color: var(--ink);
+}
+
+.reply b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.rich,
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.rich span:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.links {
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.links span {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: rgba(200, 118, 61, 0.55);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+
+.ask {
+  justify-self: end;
+  max-width: 88%;
+  padding: 10px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 15.5px;
+  color: var(--ink);
+}
+
+.source {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: inset 0 0 0 1px var(--line);
+  font-size: 13.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.source .fav {
+  width: 22px;
+  height: 22px;
+  font-size: 11px;
+}
+
+.note {
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+/* ── lo que hacemos por debajo ── */
+.how {
+  display: grid;
+  gap: 24px;
+}
+
+.honest {
+  max-width: 24ch;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(1.55rem, 3.4vw, 2.3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.honest span {
+  color: var(--ink-soft);
+}
+
+.facts {
+  display: grid;
+  gap: 22px;
+}
+
+@media (min-width: 900px) {
+  .facts {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+}
+
+.facts div {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.facts dd {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+.panel {
+  font-size: 17px;
+  color: var(--ink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    transition: none;
+  }
+  .caret {
+    display: none;
+  }
+}
