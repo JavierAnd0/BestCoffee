@@ -27,6 +27,7 @@ import {
 } from "@/lib/demo-plan";
 import { ContactForm } from "./contact-form";
 import { SampleStore } from "./sample-store";
+import { TryIt } from "./try-it";
 import styles from "./landing.module.css";
 
 /**
@@ -84,33 +85,6 @@ const PROCESS = [
   {
     title: "Crecemos contigo",
     body: "¿Quieres vender en línea, sumar suscripciones o un blog? Lo agregamos sin empezar de cero.",
-  },
-];
-
-const EXTRAS = [
-  {
-    title: "Cobros sin enredos",
-    body: "Mercado Pago, ePayco o transferencia directo a tu cuenta. Tú eliges cómo te pagan.",
-    img: "/img/pago-en-cafeteria-clay-banks.webp",
-    alt: "Pago con tarjeta en una cafetería, junto a una taza de café",
-  },
-  {
-    title: "Un panel sencillo",
-    body: "Cambia un precio, publica un café nuevo o revisa tus pedidos, también desde el celular.",
-    img: "/img/panel-bolsas-cafe.webp",
-    alt: "Bolsas de café en un exhibidor",
-  },
-  {
-    title: "Tu comunidad cerca",
-    body: "Cuenta tus orígenes y avisa por correo cuando llega un lote nuevo.",
-    img: "/img/blog-preparacion-aeropress.webp",
-    alt: "Agua vertiéndose desde una tetera sobre café en una AeroPress",
-  },
-  {
-    title: "Tu marca al frente",
-    body: "Tus clientes ven tu nombre, tu logo y tu color en todo el sitio.",
-    img: "/img/tu-marca-barranquero.webp",
-    alt: "Bolsa de café de papel kraft con un barranquero y el texto «Aquí va tu marca»",
   },
 ];
 
@@ -381,21 +355,14 @@ export function PlatformLanding({
 
         <section className={`${styles.sec} ${styles.dark}`} aria-labelledby="extras-title">
           <div className={styles.wrap}>
-            <h2 id="extras-title" className={styles.h2}>
-              Lo demás corre por nuestra cuenta.
-            </h2>
-          </div>
-          {/* En celular es un carrusel horizontal: cuatro fotos sin alargar la página. */}
-          <div className={styles.extras}>
-            {EXTRAS.map((f) => (
-              <article key={f.title} className={styles.extra}>
-                <div className={styles.extraPhoto}>
-                  <Image src={f.img} alt={f.alt} fill sizes="(min-width: 900px) 300px, 78vw" />
-                </div>
-                <h3 className={styles.extraTitle}>{f.title}</h3>
-                <p className={styles.extraBody}>{f.body}</p>
-              </article>
-            ))}
+            <TryIt
+              state={state}
+              demoUrl={demoUrl}
+              onPick={(id) => {
+                setState(PRESET[id]);
+                setNote("");
+              }}
+            />
           </div>
         </section>
 
