@@ -7,7 +7,8 @@ import { CatalogPagination } from "@/components/storefront/catalog-pagination";
 import { listProducts } from "@/lib/data/products";
 import { getCurrentTenant } from "@/lib/data/tenant";
 import { getStoreCollection, listStoreCollections } from "@/lib/data/store-collections";
-import type { GrindFormat, Product } from "@/lib/types";
+import { GRIND_OPTIONS } from "@/lib/grind";
+import type { Product, ProductType } from "@/lib/types";
 
 export const metadata: Metadata = {
   title: "Catálogo",
@@ -24,12 +25,20 @@ const ROASTS = [
   { value: "dark", label: "Oscuro", min: 7, max: 9 },
 ];
 
-const GRINDS: Record<GrindFormat, string> = {
-  WHOLE_BEAN: "En grano",
-  ESPRESSO: "Espresso",
-  FILTER: "Filtro",
-  FRENCH_PRESS: "Prensa francesa",
-};
+/** Tipo de café, en la URL con nombre legible. */
+const TYPES: { value: string; label: string; type: ProductType }[] = [
+  { value: "mezcla", label: "Mezcla", type: "BLEND" },
+  { value: "origen", label: "Origen único", type: "SINGLE_ORIGIN" },
+  { value: "descafeinado", label: "Descafeinado", type: "DECAF" },
+];
+
+/** Molienda: las mismas palabras que la ficha de producto ("Fina: Cafetera en casa"). */
+const GRINDS = GRIND_OPTIONS.map((g) => {
+  const [, method] = g.label.split(": ");
+  return { value: g.value, label: g.short, hint: method ?? null };
+});
+
+const sameSet = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((id) => b.has(id));
 
 const isCoffee = (p: Product) => p.type !== "ACCESSORY";
 
@@ -41,6 +50,7 @@ function lowestPrice(p: Product): number {
 type Search = {
   categoria?: string;
   coleccion?: string;
+  tipo?: string;
   tueste?: string;
   formato?: string;
   orden?: string;
@@ -53,7 +63,7 @@ export default async function CatalogoPage({ searchParams }: { searchParams?: Pr
   // El catálogo es una capacidad de plan: una tienda "solo landing" no lo tiene.
   await requireFeature("catalog");
   const sp = (await searchParams) ?? {};
-  const { tueste, formato, orden, q } = sp;
+  const { tipo, tueste, formato, orden, q } = sp;
 
   const [allProducts, tenant, collections] = await Promise.all([
     listProducts(),
@@ -81,39 +91,45 @@ export default async function CatalogoPage({ searchParams }: { searchParams?: Pr
     inTab = products;
   }
 
-  // ── Guía de cata: tueste y molienda, contados sobre los cafés de la pestaña ──
-  const coffees = inTab.filter(isCoffee);
-  const roasts = coffees.length
-    ? ROASTS.map((r) => ({
-        ...r,
-        count: coffees.filter((p) => p.roastLevel >= r.min && p.roastLevel <= r.max).length,
-      }))
-    : [];
-  const grinds = (Object.keys(GRINDS) as GrindFormat[])
-    .map((g) => ({
-      value: g,
-      label: GRINDS[g],
-      count: coffees.filter((p) => p.variants.some((v) => v.grind === g)).length,
-    }))
-    .filter((g) => g.count > 0);
+  // ── Guía de cata: tipo, tueste y molienda ──
+  // Cada condición por separado, para poder contar cada grupo sin su propio filtro.
+  const activeType = TYPES.find((x) => x.value === tipo);
+  const activeRoast = ROASTS.find((x) => x.value === tueste);
+  const term = q?.toLowerCase().trim();
+  const byType = (p: Product) => !activeType || p.type === activeType.type;
+  const byRoast = (p: Product) =>
+    !activeRoast || (isCoffee(p) && p.roastLevel >= activeRoast.min && p.roastLevel <= activeRoast.max);
+  const byGrind = (p: Product) => !formato || p.variants.some((v) => v.grind === formato);
+  const byQuery = (p: Product) =>
+    !term ||
+    p.name.toLowerCase().includes(term) ||
+    (p.origin ?? "").toLowerCase().includes(term) ||
+    (p.shortDescription ?? "").toLowerCase().includes(term) ||
+    p.flavorNotes.some((n) => n.toLowerCase().includes(term));
 
-  const filtered = inTab.filter((p) => {
-    if (tueste) {
-      const r = ROASTS.find((x) => x.value === tueste);
-      if (r && (!isCoffee(p) || p.roastLevel < r.min || p.roastLevel > r.max)) return false;
-    }
-    if (formato && !p.variants.some((v) => v.grind === formato)) return false;
-    if (q) {
-      const term = q.toLowerCase().trim();
-      const hit =
-        p.name.toLowerCase().includes(term) ||
-        (p.origin ?? "").toLowerCase().includes(term) ||
-        (p.shortDescription ?? "").toLowerCase().includes(term) ||
-        p.flavorNotes.some((n) => n.toLowerCase().includes(term));
-      if (!hit) return false;
-    }
-    return true;
-  });
+  // Qué opciones existen sale de los cafés de la pestaña (así no aparecen ni desaparecen al filtrar);
+  // cuántos productos daría cada una se cuenta con los demás filtros ya puestos. Un 0 se ve apagado.
+  const coffees = inTab.filter(isCoffee);
+  const withoutType = coffees.filter((p) => byRoast(p) && byGrind(p) && byQuery(p));
+  const withoutRoast = coffees.filter((p) => byType(p) && byGrind(p) && byQuery(p));
+  const withoutGrind = coffees.filter((p) => byType(p) && byRoast(p) && byQuery(p));
+
+  const types = TYPES.filter((t) => coffees.some((p) => p.type === t.type)).map((t) => ({
+    value: t.value,
+    label: t.label,
+    count: withoutType.filter((p) => p.type === t.type).length,
+  }));
+  const inRoast = (p: Product, r: (typeof ROASTS)[number]) => p.roastLevel >= r.min && p.roastLevel <= r.max;
+  const roasts = coffees.length
+    ? ROASTS.map((r) => ({ ...r, count: withoutRoast.filter((p) => inRoast(p, r)).length }))
+    : [];
+  const hasGrind = (p: Product, g: string) => p.variants.some((v) => v.grind === g);
+  const grinds = GRINDS.filter((g) => coffees.some((p) => hasGrind(p, g.value))).map((g) => ({
+    ...g,
+    count: withoutGrind.filter((p) => hasGrind(p, g.value)).length,
+  }));
+
+  const filtered = inTab.filter((p) => byType(p) && byRoast(p) && byGrind(p) && byQuery(p));
 
   // ── Orden: "Recomendados" pone primero el café (lo que vende la tienda) y después los accesorios ──
   const sorted = [...filtered];
@@ -131,12 +147,29 @@ export default async function CatalogoPage({ searchParams }: { searchParams?: Pr
     Object.entries(sp).filter((e): e is [string, string] => typeof e[1] === "string" && e[1] !== ""),
   );
 
+  // Pestañas: solo qué se busca. Las colecciones de la tienda van aparte, como selecciones.
   const tabs = [
     { key: "todo", label: "Todo", href: "/catalogo" },
     { key: "cafe", label: "Cafés", href: "/catalogo?categoria=cafe" },
     ...(accessoryCount > 0 ? [{ key: "accesorios", label: "Accesorios", href: "/catalogo?categoria=accesorios" }] : []),
-    ...collections.map((c) => ({ key: `c:${c.slug}`, label: c.name, href: `/catalogo?coleccion=${encodeURIComponent(c.slug)}` })),
   ];
+
+  // Una colección que trae exactamente lo mismo que una pestaña o un tipo de café no se ofrece
+  // como selección: sería un segundo camino al mismo resultado (p. ej. "Orígenes" = Origen único).
+  const ids = (list: Product[]) => new Set(list.map((p) => p.id));
+  const equivalents = [
+    ids(products.filter(isCoffee)),
+    ids(products.filter((p) => !isCoffee(p))),
+    ...TYPES.map((t) => ids(products.filter((p) => p.type === t.type))),
+  ].filter((set) => set.size > 0);
+  const details = await Promise.all(collections.map((c) => getStoreCollection(c.slug)));
+  const picks = collections.filter((c, i) => {
+    if (c.slug === collection?.slug) return true;
+    const visible = new Set(
+      (details[i]?.products ?? []).map((p) => p.id).filter((id) => products.some((p) => p.id === id)),
+    );
+    return visible.size > 0 && !equivalents.some((set) => sameSet(set, visible));
+  });
 
   const title = collection?.name ?? (tab === "cafe" ? "Cafés" : tab === "accesorios" ? "Accesorios" : "Catálogo");
   const intro =
@@ -178,7 +211,30 @@ export default async function CatalogoPage({ searchParams }: { searchParams?: Pr
         </ul>
       </nav>
 
-      <CatalogFilters roasts={roasts} grinds={grinds} total={total} />
+      {picks.length > 0 && (
+        <nav aria-label="Selecciones de la tienda" className="-mt-3 mb-8 flex flex-wrap items-baseline gap-x-5 gap-y-2 text-sm">
+          <span className="text-muted-foreground">Selecciones:</span>
+          {picks.map((c) => {
+            const on = c.slug === collection?.slug;
+            return (
+              <Link
+                key={c.slug}
+                href={on ? "/catalogo" : `/catalogo?coleccion=${encodeURIComponent(c.slug)}`}
+                aria-current={on ? "page" : undefined}
+                className={`font-display text-lg leading-none underline-offset-[6px] transition-colors ${
+                  on
+                    ? "text-foreground underline decoration-foreground"
+                    : "text-foreground/75 hover:text-foreground hover:underline decoration-foreground/30"
+                }`}
+              >
+                {c.name}
+              </Link>
+            );
+          })}
+        </nav>
+      )}
+
+      <CatalogFilters types={types} roasts={roasts} grinds={grinds} total={total} />
 
       {total === 0 ? (
         <div className="py-20 text-center">
