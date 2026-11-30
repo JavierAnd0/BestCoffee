@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import {
   motion,
@@ -159,8 +159,13 @@ function StationStepDot({
    Station 3: La Alquimia (Bialetti Extraction + Liquid Pour)
    Station 4: El Resultado (Steaming Cup + Rising Crema + CTA)
    ═══════════════════════════════════════════════════════════ */
+const noopSubscribe = () => () => {};
+
 export function ScrollStory({ content }: { content: HeroContent }) {
   const containerRef = useRef<HTMLDivElement>(null);
+  // Hasta hidratar, la pantalla de carga va aquí, fuera del escenario `sticky`: dentro de él quedaría
+  // por debajo de la cabecera y la página se vería (y se podría tocar) antes de taparse.
+  const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -212,6 +217,7 @@ export function ScrollStory({ content }: { content: HeroContent }) {
       data-hero-story
       style={{ height: "500vh", backgroundColor: "#110602" }}
     >
+      {!hydrated && process.env.NEXT_PUBLIC_HERO_ENGINE !== "legacy" && <HeroLoader boot />}
       {/* ── Sticky full-viewport stage ── */}
       <div
         className="sticky top-0 h-[100svh] w-full overflow-hidden"

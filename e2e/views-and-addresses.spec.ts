@@ -101,7 +101,7 @@ test.describe("Storefront Views & Customer Address Management", () => {
     await expect(page.locator("#addr-line1")).not.toBeVisible();
   });
 
-  test("7. Página de Tiendas (/tiendas) carga con mapa interactivo y listado de sedes", async ({
+  test("7. Página de Tiendas (/tiendas) carga cada sede con su mapa y cómo llegar", async ({
     page,
   }) => {
     const res = await page.goto("/tiendas");
@@ -113,14 +113,11 @@ test.describe("Storefront Views & Customer Address Management", () => {
     await expect(page.locator("body")).toContainText("ORÍGEN Usaquén");
     await expect(page.locator("body")).toContainText("ORÍGEN La Candelaria");
 
-    // Mapa embebido
-    await expect(page.locator("iframe")).toBeVisible();
+    // Cada sede lleva su propio mapa.
+    await expect(page.locator('iframe[title="Mapa de ORÍGEN Chapinero"]')).toBeVisible();
 
-    // Botones de acción — el componente Button de la UI expone role="button"
-    // incluso cuando se renderiza como <a> (comportamiento deliberado de la
-    // librería para mantener semántica/estilo de botón), por eso se verifica
-    // por rol "button", no "link".
-    await expect(page.getByRole("button", { name: /Cómo llegar/i }).first()).toBeVisible();
+    // Acciones de cada sede: son enlaces (Google Maps, Waze, tel:).
+    await expect(page.getByRole("link", { name: /Cómo llegar/i }).first()).toBeVisible();
   });
 });
 
