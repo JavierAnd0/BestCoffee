@@ -1,8 +1,15 @@
 "use client";
 
+import Link from "next/link";
 import { motion } from "motion/react";
 
-const TABS = ["Todos", "Mezclas", "Origen único", "Descafeinado", "Cold brew"];
+/** Entradas al catálogo ya filtrado por tipo de café (los mismos filtros de /catalogo). */
+const TABS = [
+  { label: "Todos", href: "/catalogo?categoria=cafe" },
+  { label: "Mezclas", href: "/catalogo?categoria=cafe&tipo=mezcla" },
+  { label: "Origen único", href: "/catalogo?categoria=cafe&tipo=origen" },
+  { label: "Descafeinado", href: "/catalogo?categoria=cafe&tipo=descafeinado" },
+];
 
 export function CatalogHeader() {
   return (
@@ -34,23 +41,19 @@ export function CatalogHeader() {
       {/* Full-width rule */}
       <div className="w-full h-px mb-8" style={{ background: "var(--line-strong)" }} />
 
-      {/* Filter tabs — editorial pill style */}
-      <div className="flex flex-wrap gap-2">
-        {TABS.map((t, i) => (
-          <button
-            key={t}
-            className={
-              "border text-xs font-medium tracking-wide px-4 py-1.5 transition-all duration-200 rounded-none " +
-              (i === 0
-                ? "bg-foreground text-background border-foreground"
-                : "border-line-strong text-muted-foreground hover:text-foreground hover:border-foreground/35")
-            }
+      {/* Entradas al catálogo por tipo: llevan a /catalogo con el filtro puesto */}
+      <nav aria-label="Ver cafés por tipo" className="flex flex-wrap gap-2">
+        {TABS.map((t) => (
+          <Link
+            key={t.label}
+            href={t.href}
+            className="inline-flex h-9 items-center border border-line-strong px-4 text-xs font-medium tracking-wide text-muted-foreground transition-colors duration-200 hover:border-foreground/35 hover:text-foreground"
             style={{ borderRadius: "2px" }}
           >
-            {t}
-          </button>
+            {t.label}
+          </Link>
         ))}
-      </div>
+      </nav>
     </motion.div>
   );
 }

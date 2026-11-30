@@ -10,6 +10,8 @@ export interface FilterOption {
   value: string;
   label: string;
   count: number;
+  /** Aclaración corta bajo la etiqueta (el método de preparación de una molienda). */
+  hint?: string | null;
 }
 
 /** Tramo de la escala de tueste: qué cajitas (1–9) cubre. */
@@ -24,7 +26,7 @@ export const SORT_OPTIONS = [
   { value: "precio-desc", label: "Mayor precio" },
 ] as const;
 
-const FILTER_PARAMS = ["tueste", "formato"];
+const FILTER_PARAMS = ["tipo", "tueste", "formato"];
 
 /** Cambia un parámetro y conserva la pestaña, el orden y el otro filtro. */
 function hrefWith(current: URLSearchParams, param: string, value: string | null) {
@@ -45,16 +47,19 @@ function clearHref(current: URLSearchParams) {
 }
 
 /**
- * Guía de cata del catálogo. Dos preguntas que el comprador de café sí se hace,
- * siempre a la vista: qué tan tostado lo quiere (la escala de 9 cajitas, la misma
- * que lleva cada ficha) y cómo lo va a preparar (la molienda). Sin menús ni hojas
+ * Guía de cata del catálogo. Tres preguntas que el comprador de café sí se hace,
+ * cada una con un solo lugar donde responderse: qué café (mezcla, origen único,
+ * descafeinado), qué tan tostado (la escala de 9 cajitas, la misma que lleva cada
+ * ficha) y con qué molienda (las mismas palabras de la ficha). Sin menús ni hojas
  * aparte: un toque filtra, otro toque quita. En accesorios solo queda el orden.
  */
 export function CatalogFilters({
+  types,
   roasts,
   grinds,
   total,
 }: {
+  types: FilterOption[];
   roasts: RoastOption[];
   grinds: FilterOption[];
   total: number;
@@ -63,21 +68,23 @@ export function CatalogFilters({
   const sort = params.get("orden") ?? "";
   const sortLabel = SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Recomendados";
   const anyActive = FILTER_PARAMS.some((p) => params.get(p));
-  const showRoast = roasts.some((r) => r.count > 0);
+  const showRoast = roasts.length > 0;
+  // Un grupo con una sola opción no filtra nada: solo se muestra si hay entre qué elegir.
+  const showType = types.length > 1 || types.some((t) => params.get("tipo") === t.value);
   const showGrind = grinds.length > 1 || grinds.some((g) => params.get("formato") === g.value);
+  const anyGroup = showType || showRoast || showGrind;
 
   return (
     <div className="mb-10 border-b border-border pb-6">
-      {(showRoast || showGrind) && (
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-14">
+      {anyGroup && (
+        <div className="flex flex-col gap-6 lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-14 lg:gap-y-6">
+          {showType && <Chips legend="Tipo" param="tipo" options={types} params={params} />}
           {showRoast && <RoastScale roasts={roasts} params={params} />}
-          {showGrind && <GrindChips grinds={grinds} params={params} />}
+          {showGrind && <Chips legend="Molienda" param="formato" options={grinds} params={params} />}
         </div>
       )}
 
-      <div
-        className={`flex items-center justify-between gap-4 ${showRoast || showGrind ? "mt-6" : ""}`}
-      >
+      <div className={`flex items-center justify-between gap-4 ${anyGroup ? "mt-6" : ""}`}>
         <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
           {total} {total === 1 ? "producto" : "productos"}
           {anyActive && (
@@ -121,7 +128,7 @@ const LABEL = "text-[11px] font-medium uppercase tracking-[0.18em] text-muted-fo
 function RoastScale({ roasts, params }: { roasts: RoastOption[]; params: URLSearchParams }) {
   const current = params.get("tueste");
   return (
-    <fieldset className="min-w-0">
+    <fieldset className="min-w-0 lg:shrink-0">
       <legend className={`${LABEL} mb-3`}>Tueste</legend>
       <div className="flex gap-1.5">
         {roasts.map((r) => {
@@ -172,30 +179,61 @@ function RoastScale({ roasts, params }: { roasts: RoastOption[]; params: URLSear
   );
 }
 
-/** Molienda como fichas: grano entero o molido para cada método. */
-function GrindChips({ grinds, params }: { grinds: FilterOption[]; params: URLSearchParams }) {
-  const current = params.get("formato");
+/** Fichas de un solo toque: tipo de café o molienda. Tocar la activa quita el filtro. */
+function Chips({
+  legend,
+  param,
+  options,
+  params,
+}: {
+  legend: string;
+  param: string;
+  options: FilterOption[];
+  params: URLSearchParams;
+}) {
+  const current = params.get(param);
   return (
     <fieldset className="min-w-0">
-      <legend className={`${LABEL} mb-3`}>Cómo lo preparas</legend>
+      <legend className={`${LABEL} mb-3`}>{legend}</legend>
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0">
-        {grinds.map((g) => {
-          const on = current === g.value;
+        {options.map((o) => {
+          const on = current === o.value;
+          // Con los demás filtros puestos esta opción no daría nada: se ve, pero apagada.
+          if (o.count === 0 && !on) {
+            return (
+              <span
+                key={o.value}
+                aria-disabled="true"
+                title={o.hint ?? undefined}
+                className="inline-flex h-9 shrink-0 cursor-default items-center gap-1.5 rounded-full border border-border px-4 text-sm text-foreground opacity-40"
+              >
+                {o.label}
+                {o.hint && <span className="text-muted-foreground">· {o.hint}</span>}
+                <span className="text-xs tabular-nums text-muted-foreground">0</span>
+              </span>
+            );
+          }
           return (
             <Link
-              key={g.value}
-              href={hrefWith(params, "formato", on ? null : g.value)}
+              key={o.value}
+              href={hrefWith(params, param, on ? null : o.value)}
               scroll={false}
               aria-pressed={on}
+              title={o.hint ?? undefined}
               className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors ${
                 on
                   ? "border-foreground bg-foreground text-background"
                   : "border-border text-foreground hover:border-foreground/40"
               }`}
             >
-              {g.label}
+              {o.label}
+              {o.hint && (
+                <span className={on ? "text-background/70" : "text-muted-foreground"}>
+                  · {o.hint}
+                </span>
+              )}
               <span className={`text-xs tabular-nums ${on ? "text-background/70" : "text-muted-foreground"}`}>
-                {g.count}
+                {o.count}
               </span>
             </Link>
           );
