@@ -161,11 +161,31 @@ function StationStepDot({
    ═══════════════════════════════════════════════════════════ */
 const noopSubscribe = () => () => {};
 
+// ¿Hay una GPU de verdad? Sin aceleración (WebGL por software: SwiftShader, llvmpipe…) la escena
+// tarda decenas de segundos en prepararse y bloquea la página entera mientras tanto; en ese caso
+// el hero se queda con su fondo y sus textos, sin el modelo 3D. Se calcula una sola vez.
+let gpuOk: boolean | undefined;
+function hasRealGpu(): boolean {
+  if (gpuOk !== undefined) return gpuOk;
+  try {
+    const gl = document.createElement("canvas").getContext("webgl2") ?? document.createElement("canvas").getContext("webgl");
+    if (!gl) return (gpuOk = false);
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    gpuOk = !/swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
+  } catch {
+    gpuOk = false;
+  }
+  return gpuOk;
+}
+
 export function ScrollStory({ content }: { content: HeroContent }) {
   const containerRef = useRef<HTMLDivElement>(null);
   // Hasta hidratar, la pantalla de carga va aquí, fuera del escenario `sticky`: dentro de él quedaría
   // por debajo de la cabecera y la página se vería (y se podría tocar) antes de taparse.
   const hydrated = useSyncExternalStore(noopSubscribe, () => true, () => false);
+  const withScene = useSyncExternalStore(noopSubscribe, hasRealGpu, () => false);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -285,7 +305,7 @@ export function ScrollStory({ content }: { content: HeroContent }) {
 
         {/* ── Fullscreen 3D Canvas Stage (4 Stations along vertical Y rail) ── */}
         <div className="absolute inset-0 z-10">
-          <HeroModel scrollProgress={p} />
+          {withScene && <HeroModel scrollProgress={p} />}
         </div>
 
         {/* ── Warm espresso vignette (fades out as Station 4 opens into cream) ── */}
