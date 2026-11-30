@@ -101,6 +101,29 @@ export async function getAdminCollection(id: string): Promise<AdminCollectionDet
   };
 }
 
+/** Colecciones de un producto: las MANUAL (con si lo incluyen) y las AUTO (solo informativas). */
+export interface ProductCollectionLink {
+  id: string;
+  name: string;
+  type: CollectionKind;
+  linked: boolean;
+}
+
+export async function listProductCollections(productId: string): Promise<ProductCollectionLink[] | null> {
+  const list = await listAdminCollections();
+  if (!list.ok) return null;
+  // La lista no trae los productos de cada colección: se piden las MANUAL (suelen ser pocas).
+  const details = await Promise.all(
+    list.collections.map((c) => (c.type === "MANUAL" ? getAdminCollection(c.id) : Promise.resolve(null))),
+  );
+  return list.collections.map((c, i) => ({
+    id: c.id,
+    name: c.name,
+    type: c.type,
+    linked: details[i]?.products.some((p) => p.id === productId) ?? false,
+  }));
+}
+
 /** Texto legible de las reglas de una colección AUTO. */
 export function describeRules(rules: CollectionRules | null): string[] {
   if (!rules) return [];

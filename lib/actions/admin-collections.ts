@@ -82,9 +82,9 @@ function field(formData: FormData, name: string): string {
 }
 
 function revalidateCollections(id?: string) {
-  revalidatePath("/admin/colecciones");
-  if (id) revalidatePath(`/admin/colecciones/${id}`);
-  revalidatePath("/colecciones", "layout");
+  revalidatePath("/admin/productos/colecciones");
+  if (id) revalidatePath(`/admin/productos/colecciones/${id}`);
+  revalidatePath("/catalogo");
 }
 
 const idSchema = z.string().trim().min(1).max(64).regex(/^[A-Za-z0-9_-]+$/);

@@ -1,7 +1,18 @@
+"use client";
+
+import { useEffect, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+
+const noopSubscribe = () => () => {};
+
 /**
- * Estado de carga del hero 3D. Se ve desde el primer instante (mientras baja el
- * código de la escena y sus modelos) y se desvanece cuando la escena entra.
- * No importa three.js: así puede usarse como `loading` del import dinámico.
+ * Pantalla de carga de la página de inicio. Cubre toda la ventana (menú
+ * incluido) desde el primer instante —mientras baja el código de la escena 3D
+ * y sus modelos— y se desvanece cuando la escena está lista, de modo que el
+ * visitante entra a la página ya completa. Mientras se ve, la página no hace
+ * scroll. Va en un portal a <body> para que ningún contenedor con transform la
+ * recorte. No importa three.js: así puede usarse como `loading` del import
+ * dinámico.
  */
 export function HeroLoader({
   progress,
@@ -11,19 +22,42 @@ export function HeroLoader({
   progress?: number;
   hidden?: boolean;
 }) {
+  // false en el servidor y al hidratar; true después (sin un render extra por efecto).
+  const mounted = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+
+  // Sin scroll mientras cubre la página: al irse, el visitante empieza arriba.
+  useEffect(() => {
+    if (hidden) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      root.style.overflow = prev;
+    };
+  }, [hidden]);
+
   const pct = progress == null ? null : Math.max(4, Math.min(100, Math.round(progress)));
-  return (
+
+  const screen = (
     <div
       role="status"
       aria-hidden={hidden}
-      className="absolute inset-0 z-[1] pointer-events-none flex items-start justify-center pt-[26svh] md:items-center md:pt-0 md:pl-[28%]"
-      style={{ opacity: hidden ? 0 : 1, transition: "opacity 700ms ease" }}
+      className="fixed inset-0 z-[200] flex items-center justify-center"
+      style={{
+        backgroundColor: "#110602",
+        opacity: hidden ? 0 : 1,
+        pointerEvents: hidden ? "none" : "auto",
+        transition: "opacity 700ms ease",
+      }}
     >
       {/* Un único anuncio: el porcentaje cambia muchas veces y no debe leerse cada vez. */}
-      <span className="sr-only">Cargando la animación de inicio</span>
-      <div className="flex flex-col items-center gap-5" aria-hidden>
-        {/* Halo cálido donde aparecerá la escena */}
-        <div className="relative h-28 w-28">
+      <span className="sr-only">Cargando la página</span>
+      <div className="flex flex-col items-center gap-7" aria-hidden>
+        <div className="relative h-24 w-24">
           <div
             className="absolute inset-0 rounded-full animate-pulse"
             style={{
@@ -36,14 +70,8 @@ export function HeroLoader({
             style={{ backgroundColor: "rgba(232,184,136,0.55)" }}
           />
         </div>
-        <span
-          className="text-[10px] font-mono uppercase tracking-[0.26em]"
-          style={{ color: "rgba(244, 232, 217, 0.62)" }}
-        >
-          Preparando la escena{pct != null ? ` · ${pct}%` : ""}
-        </span>
         <div
-          className="h-px w-40 overflow-hidden"
+          className="h-px w-44 overflow-hidden"
           style={{ backgroundColor: "rgba(247, 239, 228, 0.16)" }}
         >
           <div
@@ -58,4 +86,7 @@ export function HeroLoader({
       </div>
     </div>
   );
+
+  // Antes de hidratar no hay <body> accesible: se pinta en su sitio (mismo aspecto, `fixed`).
+  return mounted ? createPortal(screen, document.body) : screen;
 }

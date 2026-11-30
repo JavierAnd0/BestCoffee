@@ -1,13 +1,11 @@
 // Colecciones públicas de la tienda (API: /v1/collections, requiere `catalog`).
 
 import { cache } from "react";
-import { headers } from "next/headers";
 import { env } from "../env";
-import { tenantCacheTag } from "./cache-tags";
 import { apiServer } from "../api/client";
 import { mapProduct, type ApiProduct } from "../api/mappers";
 import type { Product } from "../types";
-import { serverOriginHeaders } from "@/lib/api/client-ip";
+import { PRODUCTS } from "../mocks/products";
 
 export interface StoreCollection {
   id: string;
@@ -40,9 +38,16 @@ function mapCollection(c: ApiStoreCollection): StoreCollection {
   };
 }
 
+// Modo mock: colecciones de ejemplo armadas con los `collectionSlugs` de los productos mock.
+const MOCK_COLLECTIONS: StoreCollection[] = [
+  { id: "c_best", slug: "bestsellers", name: "Más vendidos", description: "Los cafés que más se llevan nuestros clientes.", type: "MANUAL" },
+  { id: "c_origenes", slug: "origenes", name: "Orígenes", description: "Lotes de una sola finca, con su región y su productor.", type: "MANUAL" },
+  { id: "c_limitados", slug: "limitados", name: "Ediciones limitadas", description: "Microlotes de temporada: cuando se acaban, no vuelven.", type: "MANUAL" },
+];
+
 /** Colecciones de la tienda, en el orden definido en el panel. Lista vacía si falla. */
 export const listStoreCollections = cache(async (): Promise<StoreCollection[]> => {
-  if (env.useMocks) return [];
+  if (env.useMocks) return MOCK_COLLECTIONS;
   try {
     const api = await apiServer();
     const { data, error } = await api.GET("/v1/collections");
@@ -53,32 +58,13 @@ export const listStoreCollections = cache(async (): Promise<StoreCollection[]> =
   }
 });
 
-/**
- * ¿La tienda tiene colecciones publicadas? Lo calcula el layout de la tienda para
- * mostrar el enlace a /colecciones en cabecera y pie solo cuando lleva a algo.
- * En caché por tienda: la API revalida la etiqueta `collections` al editarlas
- * (app/api/revalidate); si ese aviso no llega, caduca a los 5 minutos.
- */
-export const storeHasCollections = cache(async (): Promise<boolean> => {
-  if (env.useMocks) return false;
-  try {
-    const slug = (await headers()).get("x-tenant-slug") ?? env.defaultTenantSlug;
-    const res = await fetch(`${env.apiUrlInternal}/v1/collections`, {
-      headers: { ...serverOriginHeaders(), "X-Tenant-Slug": slug },
-      next: { revalidate: 300, tags: [tenantCacheTag(slug, "collections")] },
-    });
-    if (!res.ok) return false;
-    const data: unknown = await res.json();
-    return Array.isArray(data) && data.length > 0;
-  } catch {
-    return false;
-  }
-});
-
 /** Colección con sus productos resueltos, o null si no existe en esta tienda. */
 export const getStoreCollection = cache(
   async (slug: string): Promise<StoreCollectionDetail | null> => {
-    if (env.useMocks) return null;
+    if (env.useMocks) {
+      const c = MOCK_COLLECTIONS.find((m) => m.slug === slug);
+      return c ? { ...c, products: PRODUCTS.filter((p) => p.collectionSlugs.includes(slug)) } : null;
+    }
     try {
       const api = await apiServer();
       const { data, error } = await api.GET("/v1/collections/{slug}", {

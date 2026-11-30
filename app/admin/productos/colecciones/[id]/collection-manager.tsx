@@ -50,7 +50,7 @@ export function DeleteCollectionButton({ id, name }: { id: string; name: string 
           if (!window.confirm(`¿Eliminar la colección "${name}"? Los productos no se borran.`)) return;
           start(async () => {
             const res = await deleteCollectionAction(id);
-            if (res.ok) router.push("/admin/colecciones");
+            if (res.ok) router.push("/admin/productos/colecciones");
             else setError(res.error);
           });
         }}

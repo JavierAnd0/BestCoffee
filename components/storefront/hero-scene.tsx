@@ -235,9 +235,10 @@ function LoadGate({
     return () => window.clearTimeout(t);
   }, [ready]);
 
-  // Red de seguridad: si un recurso se cuelga, la escena entra igual con lo que haya.
+  // Red de seguridad: si un recurso se cuelga, la escena entra igual con lo que haya. La pantalla de
+  // carga tapa toda la página, así que no puede quedarse mucho tiempo.
   useEffect(() => {
-    const t = window.setTimeout(onReady, 12000);
+    const t = window.setTimeout(onReady, 8000);
     return () => window.clearTimeout(t);
   }, [onReady]);
 

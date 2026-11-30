@@ -6,8 +6,8 @@ interface CatalogPaginationProps {
   totalPages: number;
   totalProducts: number;
   pageSize: number;
-  categoria?: string;
-  coleccion?: string;
+  /** Parámetros activos (pestaña, filtros, orden): se conservan al cambiar de página. */
+  query: Record<string, string>;
 }
 
 export function CatalogPagination({
@@ -15,8 +15,7 @@ export function CatalogPagination({
   totalPages,
   totalProducts,
   pageSize,
-  categoria,
-  coleccion,
+  query,
 }: CatalogPaginationProps) {
   if (totalProducts === 0) return null;
 
@@ -24,9 +23,9 @@ export function CatalogPagination({
   const endItem = Math.min(currentPage * pageSize, totalProducts);
 
   const getPageUrl = (pageNumber: number) => {
-    const params = new URLSearchParams();
-    if (categoria) params.set("categoria", categoria);
-    if (coleccion) params.set("coleccion", coleccion);
+    const params = new URLSearchParams(query);
+    params.delete("pagina");
+    params.delete("page");
     if (pageNumber > 1) params.set("pagina", pageNumber.toString());
     const qs = params.toString();
     return qs ? `/catalogo?${qs}` : "/catalogo";

@@ -200,8 +200,7 @@ export function PlatformLanding({
             bestkofi
           </p>
           <p className={styles.heroSub}>
-            Diseñamos sitios web para tostadoras y cafeterías: con tu marca, con lo que tu negocio necesita y sin
-            que tengas que tocar nada técnico.
+            Diseñamos sitios web para tostadoras y cafeterías: con tu marca y con lo que tu negocio necesita.
           </p>
           <div className={styles.heroCtas}>
             <a className={styles.btnLight} href="#arma">
@@ -231,11 +230,11 @@ export function PlatformLanding({
               </div>
               <div className={styles.splitText}>
                 <h2 id="que-title" className={styles.h2}>
-                  Tú pones el café. Nosotros, todo lo demás.
+                  Tu tienda de café en línea, lista para vender.
                 </h2>
                 <p className={styles.lead}>
-                  Solo hacemos sitios de café, así que conocemos lo que buscan tus clientes: origen, notas de cata,
-                  tueste y molienda.
+                  Fichas con origen, tueste y notas; suscripciones; tus sedes con mapa y horario. Tú te encargas
+                  del café.
                 </p>
                 <div className={styles.share}>
                   <div>

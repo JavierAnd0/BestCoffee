@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Coffee,
-  FolderOpen,
   ClipboardList,
   RefreshCw,
   Users,
@@ -55,7 +54,6 @@ const NAV: {
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { href: "/admin/metricas", label: "Métricas", icon: ChartColumn, feature: "checkout", roles: [...EDITOR, ...ORDERS] },
   { href: "/admin/productos", label: "Productos", icon: Coffee, roles: EDITOR },
-  { href: "/admin/colecciones", label: "Colecciones", icon: FolderOpen, feature: "catalog", roles: EDITOR },
   { href: "/admin/pedidos", label: "Pedidos", icon: ClipboardList, roles: ORDERS },
   { href: "/admin/suscripciones", label: "Suscripciones", icon: RefreshCw, roles: ORDERS },
   { href: "/admin/clientes", label: "Clientes", icon: Users },

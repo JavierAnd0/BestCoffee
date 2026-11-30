@@ -19,11 +19,10 @@ type P = { progress: MotionValue<number> };
 const CUP_URL = MODEL_URLS.cup;
 const CAFE_YAW = 1.6; // hacia qué parte de la cafetería mira la cámara final
 
-/** Presentación final: taza y plato de loza sobre una mesa de nogal, con cucharita y granos esparcidos. */
+/** Presentación final: taza de café americano y plato de loza sobre una mesa de nogal, con bizcochos y granos esparcidos. */
 export function CupStation({ progress }: P) {
   const { steam, segments, mobile } = useQuality();
   const { scene } = useGLTF(CUP_URL);
-  const { scene: spoonScene } = useGLTF(MODEL_URLS.spoon);
   const outer = useRef<THREE.Group>(null);
   const cupGroup = useRef<THREE.Group>(null);
   const liquidGroup = useRef<THREE.Group>(null);
@@ -73,7 +72,6 @@ export function CupStation({ progress }: P) {
     [biscuitScene],
   );
   const cup = useMemo(() => scene.clone(true), [scene]);
-  const spoon = useMemo(() => spoonScene.clone(true), [spoonScene]);
   const saucerGeo = useMemo(() => createSaucerGeometry(segments), [segments]);
   const { geometry: beanGeo, material: beanMat } = useBean();
   const porcelain = useMemo(
@@ -173,24 +171,22 @@ export function CupStation({ progress }: P) {
             <group ref={liquidGroup} visible={false}>
               <mesh ref={crema} rotation={[-Math.PI / 2, 0, 0]}>
                 <circleGeometry args={[CUP_INNER_R, segments]} />
-                <meshPhysicalMaterial map={cremaTex} roughness={0.5} metalness={0} clearcoat={0.12} clearcoatRoughness={0.4} envMapIntensity={0.1} color="#ffffff" />
+                {/* Sin brillo especular: visto de lado, el reflejo del entorno claro (cafetería, luces cálidas)
+                    pintaba la superficie de color café con leche. Así el americano se ve oscuro. */}
+                <meshLambertMaterial map={cremaTex} color="#ffffff" />
               </mesh>
               <mesh ref={ring1} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[CUP_INNER_R * 0.68, CUP_INNER_R * 0.74, 48]} />
-                <meshBasicMaterial color="#e2a872" transparent opacity={0} depthWrite={false} />
+                <meshBasicMaterial color="#5a2c14" transparent opacity={0} depthWrite={false} />
               </mesh>
               <mesh ref={ring2} rotation={[-Math.PI / 2, 0, 0]}>
                 <ringGeometry args={[CUP_INNER_R * 0.68, CUP_INNER_R * 0.74, 48]} />
-                <meshBasicMaterial color="#e2a872" transparent opacity={0} depthWrite={false} />
+                <meshBasicMaterial color="#5a2c14" transparent opacity={0} depthWrite={false} />
               </mesh>
             </group>
           </group>
         </group>
 
-        {/* Cucharita y dos bizcochos sobre el plato (el segundo se apoya inclinado en el primero) */}
-        <group position={[0.95, SAUCER_H + 0.012, 0.62]} rotation={[0, Math.PI / 2 + 0.25, 0]} scale={1.3}>
-          <primitive object={spoon} />
-        </group>
         {/* Dos bizcochitos abiertos en V y un tercero cruzado encima */}
         <group position={[1.08, 0.18, -0.62]} rotation={[0, Math.PI / 2 + 0.24, 0]} scale={0.92}>
           <primitive object={biscuits[0]} />

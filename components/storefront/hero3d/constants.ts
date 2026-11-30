@@ -10,7 +10,6 @@ export const MODEL_URLS = {
   grinder: "/models/hero/packed/grinder.glb",
   moka: "/models/hero/packed/moka.glb",
   branch: "/models/hero/packed/branch.glb",
-  spoon: "/models/hero/packed/spoon.glb",
   biscuit: "/models/hero/packed/biscuit.glb",
   cup: "/models/taza.opt.glb?v=2",
 } as const;

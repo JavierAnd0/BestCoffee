@@ -1,6 +1,5 @@
 import { requireEditorialPage } from "@/lib/data/feature-guard";
 import type { Metadata } from "next";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { listStoreLocations } from "@/lib/data/static";
 import { StoreLocator } from "@/components/storefront/store-locator";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -24,7 +23,7 @@ export default async function TiendasPage() {
   ]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12 sm:py-16 space-y-16">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-20 lg:pt-14 space-y-12">
       <JsonLd
         data={[
           // Una ficha por sede: dirección, teléfono y coordenadas para búsquedas locales.
@@ -54,13 +53,11 @@ export default async function TiendasPage() {
           })),
         ]}
       />
-      {/* Cabecera idéntica a la guía de diseño */}
-      <header className="text-center max-w-2xl mx-auto space-y-3">
-        <Eyebrow>Localizador</Eyebrow>
-        <h1 className="mt-3 font-display text-4xl sm:text-5xl font-semibold tracking-tight text-foreground">
+      <header className="max-w-2xl">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light leading-[0.95] tracking-tight">
           Nuestras tiendas
         </h1>
-        <p className="mt-4 text-base sm:text-lg text-muted-foreground leading-relaxed">
+        <p className="mt-5 text-base text-muted-foreground leading-relaxed">
           Visita {tenant.brand} en persona.
         </p>
       </header>

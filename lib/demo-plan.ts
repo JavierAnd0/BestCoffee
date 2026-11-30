@@ -42,7 +42,7 @@ export const DEMO_GROUPS: DemoGroup[] = [
     title: "Presencia",
     features: [
       { key: "catalog", label: "Catálogo", help: "Productos y precios", where: "el menú Catálogo y la portada", see: "/catalogo" },
-      { key: "accessories", label: "Accesorios", help: "Molinos, teteras y más", needs: "catalog", where: "el menú Accesorios", see: "/accesorios" },
+      { key: "accessories", label: "Accesorios", help: "Molinos, teteras y más", needs: "catalog", where: "la pestaña Accesorios del catálogo", see: "/catalogo?categoria=accesorios" },
       { key: "blog", label: "Blog", help: "Artículos y guías", where: "el menú Aprende y el blog", see: "/blog" },
     ],
   },

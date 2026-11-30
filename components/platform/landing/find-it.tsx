@@ -150,33 +150,6 @@ export function FindIt({ brand, domain, state }: { brand: string; domain: string
         </div>
         <p className={styles.note}>Ejemplo con el nombre que escribiste arriba.</p>
       </div>
-
-      <div className={styles.how}>
-        <p className={styles.honest}>
-          Nadie puede prometerte el primer lugar en Google. <span>Lo que sí hacemos es que nada técnico te frene.</span>
-        </p>
-        <dl className={styles.facts}>
-          <div>
-            <dt>Tu dominio, tu nombre</dt>
-            <dd>Tu sitio vive en tu propio dominio. Cada visita y cada enlace suman a tu marca, no a la nuestra.</dd>
-          </div>
-          <div>
-            <dt>Cada café, bien explicado</dt>
-            <dd>
-              Origen, notas, tueste y precio van marcados como los leen los buscadores, para que muestren tu café
-              con precio y disponibilidad.
-            </dd>
-          </div>
-          <div>
-            <dt>Abierto a los asistentes con IA</dt>
-            <dd>
-              ChatGPT, Claude, Perplexity y Gemini pueden leer tu sitio, y les damos un resumen de tu tienda pensado
-              para ellos.
-            </dd>
-          </div>
-        </dl>
-        <p className={styles.panel}>Cada café o artículo que publicas en tu panel sale así, sin hacer nada más.</p>
-      </div>
     </div>
   );
 }

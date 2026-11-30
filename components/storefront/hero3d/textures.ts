@@ -53,21 +53,22 @@ export const makeShadowTexture = () =>
 /** Crema del espresso: centro dorado, borde oscuro, con motas. */
 export const makeCremaTexture = () =>
   canvasTexture(256, (ctx, s) => {
+    // Café americano: superficie casi negra con un leve tono rojizo, sin crema
+    // de espresso; solo un borde algo más claro donde el café toca la loza.
     radial(ctx, s, [
-      [0, "#1d0d05"],
-      [0.55, "#2a1308"],
-      [0.8, "#3a1c0c"],
-      [0.9, "#c8925a"],
-      [0.97, "#e6b987"],
-      [1, "#6b3c1c"],
+      [0, "#120602"],
+      [0.6, "#170803"],
+      [0.88, "#1f0b04"],
+      [0.95, "#3a1a0a"],
+      [1, "#2a1206"],
     ]);
     const rnd = mulberry32(11);
-    for (let i = 0; i < 160; i++) {
+    for (let i = 0; i < 40; i++) {
       const a = rnd() * Math.PI * 2;
-      const r = Math.sqrt(rnd()) * s * 0.42;
-      ctx.fillStyle = `rgba(230,180,120,${0.05 + rnd() * 0.12})`;
+      const r = Math.sqrt(rnd()) * s * 0.44;
+      ctx.fillStyle = `rgba(70,32,14,${0.04 + rnd() * 0.06})`;
       ctx.beginPath();
-      ctx.arc(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r, 2 + rnd() * 6, 0, Math.PI * 2);
+      ctx.arc(s / 2 + Math.cos(a) * r, s / 2 + Math.sin(a) * r, 3 + rnd() * 8, 0, Math.PI * 2);
       ctx.fill();
     }
   });

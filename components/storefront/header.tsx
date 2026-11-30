@@ -15,19 +15,16 @@ type NavLink = { href: string; label: string };
 // el enlace no se muestra para no llevar a páginas vacías o bloqueadas.
 type Pages = TenantBranding["pages"];
 
-function buildLinks(features?: TenantFeatures, pages?: Pages, collections = false) {
+function buildLinks(features?: TenantFeatures, pages?: Pages) {
   // Páginas editoriales: solo si la tienda tiene las suyas.
   const has = (p: keyof Pages) => pages?.[p] ?? true;
   const catalog = features?.catalog ?? true;
   const subs = features?.subscriptions ?? true;
-  const accessories = catalog && (features?.accessories ?? true);
   const blog = features?.blog ?? true;
 
   const left: NavLink[] = [
     ...(catalog ? [{ href: "/catalogo", label: "Catálogo" }] : []),
-    ...(collections ? [{ href: "/colecciones", label: "Colecciones" }] : []),
     ...(subs ? [{ href: "/suscripciones", label: "Suscripciones" }] : []),
-    ...(accessories ? [{ href: "/accesorios", label: "Accesorios" }] : []),
     ...(has("tiendas") ? [{ href: "/tiendas", label: "Tiendas" }] : []),
   ];
 
@@ -35,9 +32,7 @@ function buildLinks(features?: TenantFeatures, pages?: Pages, collections = fals
 
   const mobile: NavLink[] = [
     ...(catalog ? [{ href: "/catalogo", label: "Catálogo" }] : []),
-    ...(collections ? [{ href: "/colecciones", label: "Colecciones" }] : []),
     ...(subs ? [{ href: "/suscripciones", label: "Suscripciones" }] : []),
-    ...(accessories ? [{ href: "/accesorios", label: "Accesorios" }] : []),
     ...(catalog ? [{ href: "/quiz", label: "Encuentra tu café" }] : []),
     ...(blog ? [{ href: "/blog", label: "Blog" }] : []),
     { href: "/guias", label: "Guías de preparación" },
@@ -54,13 +49,10 @@ export function Header({
   brand,
   features,
   branding,
-  hasCollections = false,
 }: {
   brand?: string;
   features?: TenantFeatures;
   branding?: TenantBranding;
-  /** La tienda tiene colecciones publicadas (calculado en el servidor). */
-  hasCollections?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -70,7 +62,7 @@ export function Header({
   const [searchQuery, setSearchQuery] = useState("");
 
   const { left: LEFT_LINKS, right: RIGHT_LINKS, mobile: MOBILE_LINKS } =
-    buildLinks(features, branding?.pages, hasCollections);
+    buildLinks(features, branding?.pages);
   // Catálogo de solo lectura (STARTER): sin carrito. Cuentas de cliente: PRO+.
   const showCart = features?.checkout ?? true;
   const showAccount = features?.customerAccounts ?? true;

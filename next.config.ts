@@ -15,6 +15,18 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "images.unsplash.com" },
     ],
   },
+  // Catálogo único: accesorios y colecciones viven en /catalogo como pestañas.
+  // Las rutas viejas redirigen para no perder enlaces ni posiciones en buscadores.
+  async redirects() {
+    return [
+      { source: "/accesorios", destination: "/catalogo?categoria=accesorios", permanent: true },
+      { source: "/colecciones", destination: "/catalogo", permanent: true },
+      { source: "/colecciones/:slug", destination: "/catalogo?coleccion=:slug", permanent: true },
+      // En el panel, las colecciones viven dentro de Productos.
+      { source: "/admin/colecciones", destination: "/admin/productos/colecciones", permanent: true },
+      { source: "/admin/colecciones/:id", destination: "/admin/productos/colecciones/:id", permanent: true },
+    ];
+  },
   // Modelos y texturas del hero 3D: por defecto salen con `max-age=0`, así que
   // cada navegación los revalidaba uno por uno antes de mostrar la escena.
   // Caché corta a propósito: los archivos no llevan hash en el nombre, y una

@@ -10,7 +10,7 @@ import type { Product, ProductVariant } from "@/lib/types";
 import { GRIND_LABEL, sortGrinds } from "@/lib/grind";
 import { useCart, buildCartItem } from "./cart-context";
 
-const FREQUENCIES = [
+export const FREQUENCIES = [
   { days: 7, label: "Cada semana" },
   { days: 14, label: "Cada 2 semanas" },
   { days: 21, label: "Cada 3 semanas" },
