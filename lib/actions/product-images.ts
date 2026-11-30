@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshStoreCache } from "./store-cache";
 import { revalidatePath } from "next/cache";
 import { env } from "../env";
 import { operatorFetch } from "../api/gateway";
@@ -13,7 +14,9 @@ import type { ProductImage } from "../types";
 
 type Result<T = undefined> = { ok: true; data: T } | { ok: false; error: string };
 
-function revalidateProduct(productId: string) {
+async function revalidateProduct(productId: string) {
+  // Las fichas y la lista cacheadas llevan la etiqueta `products`.
+  await refreshStoreCache(["products"]);
   revalidatePath(`/admin/productos/${productId}`);
   revalidatePath("/catalogo");
   revalidatePath("/p/[slug]", "page");
@@ -36,7 +39,7 @@ export async function attachProductImageAction(
   );
   if (!r.ok) return { ok: false, error: r.error || "No se pudo guardar la imagen." };
   const img = r.data;
-  revalidateProduct(productId);
+  await revalidateProduct(productId);
   return {
     ok: true,
     data: { id: img?.id ?? `tmp_${Date.now()}`, url: img?.url ?? url, alt: img?.alt ?? alt },
@@ -53,7 +56,7 @@ export async function reorderProductImagesAction(
     body: { imageIds },
   });
   if (!r.ok) return { ok: false, error: r.error || "No se pudo reordenar la galería." };
-  revalidateProduct(productId);
+  await revalidateProduct(productId);
   return { ok: true, data: undefined };
 }
 
@@ -66,7 +69,7 @@ export async function removeProductImageAction(
     method: "DELETE",
   });
   if (!r.ok) return { ok: false, error: r.error || "No se pudo eliminar la imagen." };
-  revalidateProduct(productId);
+  await revalidateProduct(productId);
   // El archivo solo se borra de Blob si está en la carpeta de la tienda que el
   // backend confirma para este operador. La URL guardada no prueba que el
   // archivo sea de esta tienda: antes se podía adjuntar la imagen de otra tienda

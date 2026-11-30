@@ -1,5 +1,5 @@
 import { env } from "../env";
-import { apiServer } from "../api/client";
+import { publicApiGet } from "../api/public";
 import {
   mapAnnouncements,
   mapHero,
@@ -41,10 +41,12 @@ interface HomeContent {
 
 const fetchHome = cache(async (): Promise<HomeContent | null> => {
   try {
-    const api = await apiServer();
-    const { data, error } = await api.GET("/v1/content/home");
-    if (error || !data) return null;
-    return data as unknown as HomeContent;
+    // En caché compartida: el admin y la API invalidan `content` al guardar.
+    const { data } = await publicApiGet<HomeContent>("/v1/content/home", {
+      tags: ["content"],
+      revalidate: 300,
+    });
+    return data;
   } catch {
     return null;
   }

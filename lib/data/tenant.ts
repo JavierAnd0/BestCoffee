@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { env } from "../env";
-import { apiServer } from "../api/client";
+import { publicApiGet } from "../api/public";
 import { mapTenant, type ApiTenant } from "../api/mappers";
 import { TENANT_ORIGEN } from "../mocks/tenant";
 import type { Tenant } from "../types";
@@ -18,10 +18,14 @@ export const getCurrentTenant = cache(async (): Promise<Tenant> => {
   let status = 0;
   let payload: unknown = null;
   try {
-    const api = await apiServer();
-    const { data, response } = await api.GET("/v1/tenants/current");
-    status = response.status;
-    payload = data ?? null;
+    // Compartida entre visitantes: el admin invalida `settings` al guardar; los
+    // cambios de plan desde la plataforma se ven al caducar (1 minuto).
+    const res = await publicApiGet<ApiTenant>("/v1/tenants/current", {
+      tags: ["settings"],
+      revalidate: 60,
+    });
+    status = res.status;
+    payload = res.data;
   } catch {
     throw new Error("No se pudo cargar la tienda");
   }

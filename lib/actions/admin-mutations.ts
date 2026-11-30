@@ -1,5 +1,6 @@
 "use server";
 
+import { refreshStoreCache } from "./store-cache";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { env } from "../env";
@@ -191,7 +192,7 @@ export async function saveProductAction(
       if (!r.ok) failedImages.push(r.error);
     }
 
-    revalidateProduct(res.data.id, res.data.slug);
+    await revalidateProduct(res.data.id, res.data.slug);
     if (failedImages.length > 0) {
       return {
         ok: false,
@@ -274,7 +275,7 @@ export async function saveProductAction(
     }
   }
 
-  revalidateProduct(p.id, res.data.slug);
+  await revalidateProduct(p.id, res.data.slug);
   if (errors.length > 0) {
     return {
       ok: false,
@@ -284,7 +285,9 @@ export async function saveProductAction(
   return { ok: true, message: "Producto actualizado correctamente.", data: { id: p.id } };
 }
 
-function revalidateProduct(id: string, slug?: string) {
+async function revalidateProduct(id: string, slug?: string) {
+  // `products` cubre la lista y todas las fichas cacheadas (lib/api/public.ts).
+  await refreshStoreCache(["products"]);
   revalidatePath("/admin/productos");
   revalidatePath(`/admin/productos/${id}`);
   revalidatePath("/catalogo");
@@ -437,6 +440,7 @@ export async function saveAdminSettingsAction(
     }
   }
 
+  await refreshStoreCache(["settings"]);
   revalidatePath("/admin/configuracion");
   revalidatePath("/", "layout");
   return { ok: true, message: "Configuración guardada correctamente." };
@@ -545,6 +549,8 @@ export async function moderateReviewAction(
     }
   }
 
+  // Las reseñas aprobadas salen en la ficha cacheada.
+  if (!env.useMocks) await refreshStoreCache(["products"]);
   revalidatePath("/admin/resenas");
   return {
     ok: true,

@@ -15,7 +15,7 @@ import { contentImagePrefix, deleteBlobWithin } from "../storage/blob-paths";
 // guías y sedes. El backend valida, aísla por tienda y avisa al front
 // (app/api/revalidate); aquí además se invalida la caché de la propia tienda
 // (etiquetas t:<tienda>:…) para que el cambio se vea al instante aunque el
-// aviso no llegue. Blog e inicio se leen sin caché, no necesitan invalidarse.
+// aviso no llegue. El blog se lee sin caché; el inicio sí va en caché (`content`).
 
 export type ContentActionResult = { ok: true } | { ok: false; error: string };
 
@@ -185,6 +185,7 @@ export async function saveContentBlockAction(
       );
   if (!r.ok) return r;
 
+  await refreshStorefront(["content"]);
   revalidatePath(BASE);
   redirect(BASE);
 }
@@ -197,6 +198,7 @@ export async function toggleContentBlockAction(id: string, active: boolean): Pro
     "No se pudo cambiar el estado.",
   );
   if (!r.ok) return r;
+  await refreshStorefront(["content"]);
   revalidatePath(BASE);
   return { ok: true };
 }
@@ -204,6 +206,7 @@ export async function toggleContentBlockAction(id: string, active: boolean): Pro
 export async function deleteContentBlockAction(id: string): Promise<ContentActionResult> {
   const r = await send(`/v1/admin/content/${encodeURIComponent(id)}`, "DELETE", undefined, "No se pudo borrar el bloque.");
   if (!r.ok) return r;
+  await refreshStorefront(["content"]);
   revalidatePath(BASE);
   return { ok: true };
 }
