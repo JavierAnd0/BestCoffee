@@ -22,9 +22,7 @@ const COLUMNS: { title: string; links: FooterLink[] }[] = [
     title: "Tienda",
     links: [
       { label: "Catálogo", href: "/catalogo", feature: "catalog" },
-      { label: "Colecciones", href: "/colecciones", feature: "catalog" },
       { label: "Suscripciones", href: "/suscripciones", feature: "subscriptions" },
-      { label: "Accesorios", href: "/accesorios", feature: "accessories" },
       { label: "Nuestras tiendas", href: "/tiendas", page: "tiendas" },
     ],
   },
@@ -61,8 +59,6 @@ interface FooterProps {
   /** Capacidades del plan: ocultan los enlaces a secciones que la tienda no tiene. */
   features?: TenantFeatures;
   pages?: Record<EditorialPage, boolean>;
-  /** La tienda tiene colecciones publicadas (calculado en el servidor). */
-  hasCollections?: boolean;
 }
 
 export function Footer({
@@ -71,15 +67,10 @@ export function Footer({
   welcomeOffer = null,
   features,
   pages,
-  hasCollections = false,
 }: FooterProps) {
   const visible = (l: FooterLink) =>
-    (l.href !== "/colecciones" || hasCollections) &&
     (l.page ? (pages?.[l.page] ?? true) : true) &&
-    (!l.feature ||
-    !features ||
-    // los accesorios son parte del catálogo
-      (features[l.feature] && (l.feature !== "accessories" || features.catalog)));
+    (!l.feature || !features || features[l.feature]);
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);

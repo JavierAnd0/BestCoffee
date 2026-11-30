@@ -87,11 +87,6 @@ export async function listRelated(
   return pool.slice(0, limit);
 }
 
-export async function listAccessories(): Promise<Product[]> {
-  const all = await listProducts();
-  return all.filter((p) => p.type === "ACCESSORY" || p.collectionSlugs.includes("accesorios"));
-}
-
 export async function listCoffees(): Promise<Product[]> {
   const all = await listProducts();
   return all.filter((p) => p.type !== "ACCESSORY");

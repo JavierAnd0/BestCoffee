@@ -55,6 +55,8 @@ export const config = {
     "/robots.txt",
     "/sitemap.xml",
     "/llms.txt",
+    // Los buscadores piden /favicon.ico aunque la página enlace otro ícono.
+    "/favicon.ico",
   ],
 };
 
@@ -307,6 +309,16 @@ export default async function middleware(req: NextRequest) {
   // Rewrite root paths so `/` on the platform shows the platform landing
   // while `/` on a tenant subdomain stays as the storefront home.
   // Los archivos de SEO se sirven tal cual también en el host de la plataforma.
+  // /favicon.ico en la plataforma: el pájaro de Bestkofi en .ico (Google lo pide
+  // aunque la página enlace otro ícono). Las tiendas siguen con el ícono que
+  // enlaza su página (app/(storefront)/icon.tsx).
+  if (url.pathname === "/favicon.ico") {
+    if (tenantSlug) return NextResponse.next({ request: { headers: requestHeaders } });
+    const rewriteUrl = url.clone();
+    rewriteUrl.pathname = "/platform-favicon.ico";
+    return NextResponse.rewrite(rewriteUrl, { request: { headers: requestHeaders } });
+  }
+
   if (SEO_FILES.has(url.pathname)) {
     return NextResponse.next({ request: { headers: requestHeaders } });
   }

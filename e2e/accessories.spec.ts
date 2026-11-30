@@ -1,44 +1,24 @@
 import { test, expect } from "@playwright/test";
 
-test.describe("Módulo de Accesorios y Barismo — Vista dedicada y Filtro en Catálogo", () => {
-  test("1. La vista dedicada /accesorios carga con elementos de barismo y categorías", async ({
-    page,
-  }) => {
+test.describe("Accesorios dentro del catálogo unificado", () => {
+  test("1. /accesorios redirige al catálogo con la pestaña de accesorios", async ({ page }) => {
     const res = await page.goto("/accesorios");
     expect(res?.status()).toBe(200);
+    await expect(page).toHaveURL(/\/catalogo\?categoria=accesorios/);
 
-    // Título y contenido principal
-    await expect(page.locator("h1")).toContainText(/Accesorios & Métodos/i);
-    await expect(page.locator("body")).toContainText("Herramientas de Barismo");
-
-    // Botones de filtro de categorías específicas
-    await expect(page.getByRole("button", { name: /Molinos/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Teteras/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Tazas/i })).toBeVisible();
-    await expect(page.getByRole("button", { name: /Métodos/i })).toBeVisible();
-
-    // Productos de barismo visibles
-    await expect(page.locator("body")).toContainText("Molino Manual Conical Burr");
-    await expect(page.locator("body")).toContainText("Tetera Cuello de Cisne");
-    await expect(page.locator("body")).toContainText("Taza Cerámica Artesanal");
+    await expect(page.locator("h1")).toContainText("Accesorios");
+    await expect(page.locator("main")).toContainText("Molino Manual Conical Burr");
+    await expect(page.locator("main")).toContainText("Tetera Cuello de Cisne");
+    await expect(page.locator("main")).toContainText("Taza Cerámica Artesanal");
   });
 
-  test("2. El filtro interactivo por categoría en /accesorios muestra solo los ítems seleccionados", async ({
-    page,
-  }) => {
-    await page.goto("/accesorios");
+  test("2. La pestaña de accesorios no mezcla cafés", async ({ page }) => {
+    await page.goto("/catalogo?categoria=accesorios");
+    await expect(page.locator("main")).toContainText("Molino Manual Conical Burr");
+    await expect(page.locator("main")).not.toContainText("Mezcla del alba");
 
-    // Clic en la categoría "Molinos"
-    await page.getByRole("button", { name: /Molinos/i }).click();
-
-    // Solo debe verse el molino y no la taza
-    await expect(page.locator("body")).toContainText("Molino Manual Conical Burr");
-    await expect(page.locator("body")).not.toContainText("Taza Cerámica Artesanal");
-
-    // Clic en la categoría "Tazas"
-    await page.getByRole("button", { name: /Tazas/i }).click();
-    await expect(page.locator("body")).toContainText("Taza Cerámica Artesanal");
-    await expect(page.locator("body")).not.toContainText("Molino Manual Conical Burr");
+    // La escala de tueste no aplica a los accesorios.
+    await expect(page.getByLabel(/^Tueste /)).toHaveCount(0);
   });
 
   test("3. Ficha de detalle de un accesorio (/p/molino-manual-precision) adaptada para equipo", async ({
@@ -65,36 +45,27 @@ test.describe("Módulo de Accesorios y Barismo — Vista dedicada y Filtro en Ca
     await expect(page.locator("body")).toContainText("Molino Manual Conical Burr");
   });
 
-  test("4. El Catálogo general (/catalogo) separa accesorios y permite filtrarlos", async ({
-    page,
-  }) => {
+  test("4. El catálogo reúne cafés y accesorios en pestañas, con los cafés primero", async ({ page }) => {
     await page.goto("/catalogo");
 
-    // Pestañas de categoría
-    const accTab = page.getByRole("link", { name: /Accesorios y Equipos/i });
-    await expect(accTab).toBeVisible();
+    const tabs = page.getByRole("navigation", { name: "Secciones del catálogo" });
+    await expect(tabs.getByRole("link", { name: "Todo" })).toBeVisible();
+    await expect(tabs.getByRole("link", { name: "Cafés" })).toBeVisible();
 
-    // Filtrar por accesorios
-    await accTab.click();
+    // Con el orden por defecto, el primer producto es un café, no un accesorio.
+    await expect(page.locator('main a[href^="/p/"]').first()).not.toContainText(/Molino|Tetera|Taza/);
+
+    await tabs.getByRole("link", { name: "Accesorios" }).click();
     await expect(page).toHaveURL(/categoria=accesorios/);
-
-    // Debe mostrar accesorios y título temático
-    await expect(page.locator("h1")).toContainText("Accesorios y Métodos");
-    await expect(page.locator("body")).toContainText("Molino Manual Conical Burr");
+    await expect(page.locator("main")).toContainText("Molino Manual Conical Burr");
   });
 
-  test("5. El footer y cabecera enlazan a la nueva vista de /accesorios", async ({
-    page,
-  }) => {
-    await page.goto("/");
+  test("5. Cabecera y footer ya no enlazan a /accesorios ni a /colecciones", async ({ page }) => {
+    await page.goto("/catalogo");
+    await expect(page.locator('header a[href="/accesorios"], footer a[href="/accesorios"]')).toHaveCount(0);
+    await expect(page.locator('header a[href="/colecciones"], footer a[href="/colecciones"]')).toHaveCount(0);
 
-    // Enlace en el footer
-    const footerLink = page.locator('footer a[href="/accesorios"]');
-    await expect(footerLink).toBeVisible();
-
-    // Enlace en la cabecera
-    const headerLink = page.locator('header a[href="/accesorios"]').first();
-    await expect(headerLink).toBeVisible();
+    await page.goto("/colecciones");
+    await expect(page).toHaveURL(/\/catalogo$/);
   });
 });
-

@@ -1,15 +1,14 @@
-import { getCurrentTenant } from "@/lib/data/tenant";
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Eyebrow } from "@/components/ui/eyebrow";
 import { listBlogPosts, getFeaturedPost } from "@/lib/data/blog";
 import { requireFeature } from "@/lib/data/feature-guard";
 import { remoteImage } from "@/lib/remote-image";
 
-export const metadata: Metadata = { title: "Blog · Café y comunidad" };
+export const metadata: Metadata = {
+  title: "Aprende",
+  description: "Guías, orígenes y historias detrás de cada café.",
+};
 
 export default async function BlogIndex({
   searchParams,
@@ -19,8 +18,7 @@ export default async function BlogIndex({
   await requireFeature("blog");
   const { categoria } = (await searchParams) ?? {};
   const activeCategory = categoria || "Todos";
-  const [tenant, featured, all] = await Promise.all([
-    getCurrentTenant(),
+  const [featured, all] = await Promise.all([
     getFeaturedPost(),
     listBlogPosts(),
   ]);
@@ -43,165 +41,131 @@ export default async function BlogIndex({
     : filtered;
 
   return (
-    <>
-      <section
-        aria-label="Cabecera editorial"
-        className="relative isolate h-[420px] grid place-items-center overflow-hidden"
-      >
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-br from-[#3b2418] via-[#5a3826] to-[#a25234]"
-        />
-        <div className="relative text-center text-white px-6">
-          <div className="text-[11px] uppercase tracking-[0.18em] opacity-80">
-            El blog de {tenant.brand}
-          </div>
-          <h1 className="mt-4 font-display text-6xl lg:text-7xl font-semibold tracking-tight">
-            Café y comunidad
-          </h1>
-        </div>
-      </section>
-
-      {showCategories && (
-        <div className="border-b border-border">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 flex flex-wrap justify-center gap-2">
-            {["Todos", ...categories].map((c) => {
-              const isActive = activeCategory.toLowerCase() === c.toLowerCase();
-              const href =
-                c === "Todos"
-                  ? "/blog"
-                  : `/blog?categoria=${encodeURIComponent(c)}`;
-              return (
-                <Link
-                  key={c}
-                  href={href}
-                  data-active={isActive}
-                  className="editorial-select-row border border-border px-4 py-1.5 text-sm font-medium"
-                >
-                  <span>{c}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
+    <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-10 pb-24 lg:pt-14">
+      <header className="flex flex-col gap-6 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-light leading-[0.95] tracking-tight">
+          Aprende
+        </h1>
+        {showCategories && (
+          <nav aria-label="Temas" className="-mx-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
+            <ul className="flex gap-5">
+              {["Todos", ...categories].map((c) => {
+                const on = activeCategory.toLowerCase() === c.toLowerCase();
+                return (
+                  <li key={c}>
+                    <Link
+                      href={c === "Todos" ? "/blog" : `/blog?categoria=${encodeURIComponent(c)}`}
+                      aria-current={on ? "page" : undefined}
+                      className={`whitespace-nowrap text-sm transition-colors ${
+                        on ? "text-foreground underline underline-offset-[6px]" : "text-muted-foreground hover:text-foreground"
+                      }`}
+                    >
+                      {c}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
+      </header>
 
       {showFeatured && (
-        <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-          <Eyebrow>Artículo destacado</Eyebrow>
-          <article
-            className={
-              "mt-6 grid gap-10 lg:gap-16 items-center " +
-              (featuredCover ? "lg:grid-cols-2" : "max-w-3xl")
-            }
-          >
-            {featuredCover && (
-              <Link
-                href={`/blog/${showFeatured.slug}`}
-                tabIndex={-1}
-                aria-hidden
-                className="relative block aspect-[4/3] rounded-lg bg-muted overflow-hidden"
-              >
-                <Image
-                  src={featuredCover.src}
-                  unoptimized={featuredCover.unoptimized}
-                  alt=""
-                  fill
-                  priority
-                  sizes="(min-width: 1024px) 50vw, 100vw"
-                  className="object-cover"
-                />
-              </Link>
-            )}
-            <div>
-              <div className="flex items-center gap-3">
-                <Badge variant="outline" className="uppercase tracking-[0.12em] font-normal">
-                  {showFeatured.category}
-                </Badge>
-                <span className="text-xs text-muted-foreground">
-                  {showFeatured.publishedAt} · {showFeatured.readMinutes} min de lectura
-                </span>
-              </div>
-              <h2 className="mt-4 font-display text-4xl lg:text-5xl font-semibold tracking-tight">
-                {showFeatured.title}
-              </h2>
-              <p className="mt-4 text-base text-muted-foreground leading-relaxed">
-                {showFeatured.excerpt}
-              </p>
-              <div className="mt-6 flex items-center gap-3">
-                <span className="size-9 rounded-full bg-foreground/10" aria-hidden />
-                <span className="text-xs text-muted-foreground">
-                  Por {showFeatured.author.name} · {showFeatured.author.role}
-                </span>
-              </div>
-              <Button
-                variant="outline"
-                className="mt-6"
-                render={<Link href={`/blog/${showFeatured.slug}`}>Leer la historia →</Link>}
+        <article
+          className={`group mt-10 grid items-end gap-8 lg:mt-14 lg:gap-14 ${
+            featuredCover ? "lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "max-w-3xl"
+          }`}
+        >
+          {featuredCover && (
+            <Link
+              href={`/blog/${showFeatured.slug}`}
+              tabIndex={-1}
+              aria-hidden
+              className="relative block aspect-[4/3] overflow-hidden rounded-sm bg-muted lg:aspect-[3/2]"
+            >
+              <Image
+                src={featuredCover.src}
+                unoptimized={featuredCover.unoptimized}
+                alt=""
+                fill
+                priority
+                sizes="(min-width: 1024px) 58vw, 100vw"
+                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               />
-            </div>
-          </article>
+            </Link>
+          )}
+          <div className="lg:pb-2">
+            <p className="text-sm text-muted-foreground">
+              {showFeatured.category} · {showFeatured.publishedAt} · {showFeatured.readMinutes} min de lectura
+            </p>
+            <h2 className="mt-4 font-display text-4xl font-light leading-[1.02] tracking-tight text-balance lg:text-5xl">
+              <Link href={`/blog/${showFeatured.slug}`} className="hover:underline underline-offset-4 decoration-1">
+                {showFeatured.title}
+              </Link>
+            </h2>
+            {showFeatured.excerpt && (
+              <p className="mt-5 max-w-md text-base leading-relaxed text-muted-foreground">{showFeatured.excerpt}</p>
+            )}
+            <p className="mt-6 text-sm text-muted-foreground">Por {showFeatured.author.name}</p>
+          </div>
+        </article>
+      )}
+
+      {rest.length > 0 && (
+        <section aria-labelledby="indice" className="mt-16 lg:mt-24">
+          <h2 id="indice" className="font-display text-2xl tracking-tight">
+            Más para leer
+          </h2>
+          <ol className="mt-6 border-t border-border">
+            {rest.map((p) => (
+              <ArticleRow key={p.slug} post={p} />
+            ))}
+          </ol>
         </section>
       )}
 
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-24">
-        <div className="flex items-center justify-between mb-10">
-          <h2 className="font-display text-2xl font-semibold tracking-tight">
-            Lo más reciente
-          </h2>
-          <span className="text-xs text-muted-foreground">{rest.length} artículos</span>
-        </div>
-        {rest.length > 0 ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
-            {rest.map((p) => (
-              <ArticleCard key={p.slug} post={p} />
-            ))}
-          </div>
-        ) : (
-          <p className="text-sm text-muted-foreground py-8">
-            No hay más artículos publicados por ahora.
-          </p>
-        )}
-      </section>
-    </>
+      {!showFeatured && rest.length === 0 && (
+        <p className="mt-12 text-muted-foreground">Aún no hay artículos publicados.</p>
+      )}
+    </div>
   );
 }
 
-function ArticleCard({ post }: { post: Awaited<ReturnType<typeof listBlogPosts>>[number] }) {
+/** Una línea del índice: fecha, título en serifa, resumen y tiempo de lectura; la foto, pequeña, a un lado. */
+function ArticleRow({ post }: { post: Awaited<ReturnType<typeof listBlogPosts>>[number] }) {
   const cover = remoteImage(post.coverUrl);
   return (
-    <article>
-      {cover && (
-        <Link
-          href={`/blog/${post.slug}`}
-          tabIndex={-1}
-          aria-hidden
-          className="relative block aspect-[16/10] rounded-lg bg-muted mb-4 overflow-hidden hover:opacity-90 transition-opacity"
-        >
-          <Image
-            src={cover.src}
-            unoptimized={cover.unoptimized}
-            alt=""
-            fill
-            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-            className="object-cover"
-          />
-        </Link>
-      )}
-      <div className="flex items-center gap-2 text-xs">
-        <Badge variant="outline" className="uppercase tracking-[0.12em] font-normal">
-          {post.category}
-        </Badge>
-        <span className="text-muted-foreground">
-          {post.publishedAt} · {post.readMinutes} min
+    <li className="border-b border-border">
+      <Link
+        href={`/blog/${post.slug}`}
+        className="group grid grid-cols-[1fr_auto] items-center gap-5 py-6 sm:grid-cols-[7rem_1fr_auto] sm:gap-8"
+      >
+        <span className="hidden text-sm text-muted-foreground tabular-nums sm:block">{post.publishedAt}</span>
+        <span className="min-w-0">
+          <span className="block font-display text-2xl leading-tight tracking-tight group-hover:underline underline-offset-4 decoration-1">
+            {post.title}
+          </span>
+          <span className="mt-1.5 block text-sm text-muted-foreground line-clamp-1">
+            <span className="sm:hidden">{post.publishedAt} · </span>
+            {post.category} · {post.readMinutes} min
+            {post.excerpt ? ` · ${post.excerpt}` : ""}
+          </span>
         </span>
-      </div>
-      <h3 className="mt-3 font-display text-xl font-semibold tracking-tight leading-snug">
-        <Link href={`/blog/${post.slug}`} className="hover:underline underline-offset-2">
-          {post.title}
-        </Link>
-      </h3>
-      <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{post.excerpt}</p>
-    </article>
+        {cover ? (
+          <span className="relative block h-16 w-20 overflow-hidden rounded-sm bg-muted sm:h-20 sm:w-28">
+            <Image
+              src={cover.src}
+              unoptimized={cover.unoptimized}
+              alt=""
+              fill
+              sizes="112px"
+              className="object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </span>
+        ) : (
+          <span />
+        )}
+      </Link>
+    </li>
   );
 }

@@ -48,7 +48,7 @@ export function CollectionFormDialog({ initial }: { initial?: CollectionFormValu
       const res = await saveCollectionAction(prev, formData);
       if (res.ok) {
         setOpen(false);
-        if (!editing && res.id) router.push(`/admin/colecciones/${res.id}`);
+        if (!editing && res.id) router.push(`/admin/productos/colecciones/${res.id}`);
         else router.refresh();
       }
       return res;

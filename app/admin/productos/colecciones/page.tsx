@@ -4,6 +4,7 @@ import { Coffee, Filter, FolderOpen } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { PageHeader } from "@/components/admin/page-header";
+import { CatalogTabs } from "@/components/admin/catalog-tabs";
 import { describeRules, listAdminCollections } from "@/lib/data/admin-collections";
 import { CollectionFormDialog } from "./collection-form-dialog";
 
@@ -14,9 +15,10 @@ export default async function CollectionsPage() {
 
   return (
     <div className="space-y-6">
+      <CatalogTabs current="colecciones" />
       <PageHeader
         title="Colecciones"
-        description="Agrupa productos manualmente o con reglas automáticas. Se publican en la tienda en /colecciones."
+        description="Agrupa productos manualmente o con reglas automáticas. Cada colección aparece como una pestaña del catálogo de la tienda."
         actions={<CollectionFormDialog />}
       />
 
@@ -37,7 +39,7 @@ export default async function CollectionsPage() {
             return (
               <Link
                 key={c.id}
-                href={`/admin/colecciones/${c.id}`}
+                href={`/admin/productos/colecciones/${c.id}`}
                 className="block rounded-lg border border-border bg-background p-5 hover:border-foreground/30 transition-colors"
               >
                 <div className="flex items-start justify-between">
@@ -59,7 +61,7 @@ export default async function CollectionsPage() {
                   )}
                 </div>
                 <h2 className="mt-3 font-display text-xl font-semibold tracking-tight">{c.name}</h2>
-                <p className="mt-0.5 font-mono text-xs text-muted-foreground">/colecciones/{c.slug}</p>
+                <p className="mt-0.5 font-mono text-xs text-muted-foreground">/catalogo?coleccion={c.slug}</p>
                 {c.description && (
                   <p className="mt-2 text-sm text-muted-foreground line-clamp-2">{c.description}</p>
                 )}

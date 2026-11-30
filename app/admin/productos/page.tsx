@@ -5,6 +5,7 @@ import { Plus, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/admin/page-header";
+import { CatalogTabs } from "@/components/admin/catalog-tabs";
 import { listAdminProducts } from "@/lib/data/admin";
 import { formatCop } from "@/lib/format";
 import type { Product } from "@/lib/types";
@@ -82,6 +83,7 @@ export default async function ProductsListPage({
 
   return (
     <div className="space-y-6">
+      <CatalogTabs current="productos" />
       <PageHeader
         title="Productos"
         description={`${products.length} productos · ${products.filter((p) => p.status === "ACTIVE").length} activos`}

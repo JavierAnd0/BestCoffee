@@ -31,7 +31,7 @@ export default async function CollectionDetailPage({
   return (
     <div className="space-y-6">
       <Link
-        href="/admin/colecciones"
+        href="/admin/productos/colecciones"
         className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="size-3.5" />
@@ -43,7 +43,7 @@ export default async function CollectionDetailPage({
         actions={
           <>
             <a
-              href={`/colecciones/${collection.slug}`}
+              href={`/catalogo?coleccion=${collection.slug}`}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mr-2"
@@ -71,7 +71,7 @@ export default async function CollectionDetailPage({
         <Badge variant="outline" className="font-normal">
           {collection.type === "AUTO" ? "Automática" : "Manual"}
         </Badge>
-        <span className="font-mono">/colecciones/{collection.slug}</span>
+        <span className="font-mono">/catalogo?coleccion={collection.slug}</span>
         <span>· Orden {collection.position}</span>
       </div>
 
