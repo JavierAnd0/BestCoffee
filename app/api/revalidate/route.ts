@@ -7,7 +7,8 @@ import { tenantCacheTag } from "@/lib/data/cache-tags";
 // (src/modules/revalidation del backend) con la cabecera `x-revalidate-secret`
 // y el cuerpo `{ tenantSlug, tags }`. Invalida solo la caché de esa tienda.
 //
-// Solo se cachean datos (fetch con etiquetas en lib/data/static.ts); las
+// Solo se cachean datos (fetch con etiquetas en lib/data/static.ts y
+// lib/api/public.ts); las
 // páginas son dinámicas (leen la tienda de las cabeceras). No se usa
 // revalidatePath: las rutas no llevan la tienda y vaciaría la caché de todas.
 
@@ -49,7 +50,11 @@ export async function POST(request: Request) {
     return Response.json({ revalidated: false, error: "tenantSlug o tags inválidos" }, { status: 400 });
   }
 
-  const unique = [...new Set(tags)];
+  // La API suele avisar solo `product:<slug>` al editar un producto, pero la
+  // lista y las fichas cacheadas (lib/api/public.ts) cuelgan de `products`.
+  const unique = [
+    ...new Set([...tags, ...(tags.some((t) => t.startsWith("product:")) ? ["products"] : [])]),
+  ];
   for (const tag of unique) {
     // `expire: 0`: el siguiente visitante ya ve el cambio (sin servir la copia vieja).
     revalidateTag(tenantCacheTag(tenantSlug, tag), { expire: 0 });

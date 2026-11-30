@@ -4,7 +4,7 @@
 
 import { cache } from "react";
 import { env } from "../env";
-import { apiServer } from "../api/client";
+import { publicApiGet } from "../api/public";
 import { mapProduct, type ApiProduct } from "../api/mappers";
 import { PRODUCTS, findProduct as findMock, bestsellers as bestMock } from "../mocks/products";
 import type { Product } from "../types";
@@ -14,20 +14,23 @@ import type { Product } from "../types";
 export const listProducts = cache(async (): Promise<Product[]> => {
   if (env.useMocks) return PRODUCTS;
   try {
-    const api = await apiServer();
     type Page = { items?: ApiProduct[]; data?: ApiProduct[]; nextCursor?: string | null };
     const all: ApiProduct[] = [];
     let cursor: string | undefined;
     // La API pagina por cursor y admite hasta 100 por página (por defecto 24:
     // con 200 productos serían nueve viajes seguidos). Se recorre completa, con un
     // tope de páginas para que una respuesta anómala no deje un bucle abierto.
+    // En caché compartida: el admin invalida `products` al editar; el stock que
+    // baja con los pedidos se refresca al caducar (1 minuto). El pago valida el
+    // stock contra la API en vivo, así que una copia vieja nunca vende de más.
     for (let i = 0; i < 20; i++) {
-      const { data, error } = await api.GET("/v1/products", {
-        // `limit` y `cursor` existen en la API pero no en los tipos generados (desactualizados).
-        params: { query: { limit: 100, ...(cursor ? { cursor } : {}) } } as never,
+      const query = new URLSearchParams({ limit: "100", ...(cursor ? { cursor } : {}) });
+      const { data } = await publicApiGet<Page>(`/v1/products?${query}`, {
+        tags: ["products"],
+        revalidate: 60,
       });
-      if (error || !data) break;
-      const page = data as unknown as Page;
+      if (!data) break;
+      const page = data;
       all.push(...(page.items ?? page.data ?? []));
       if (!page.nextCursor) break;
       cursor = page.nextCursor;
@@ -50,12 +53,12 @@ export async function findListedProduct(slug: string): Promise<Product | undefin
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
   if (env.useMocks) return findMock(slug);
   try {
-    const api = await apiServer();
-    const { data, error } = await api.GET("/v1/products/{slug}", {
-      params: { path: { slug } },
-    });
-    if (error || !data) return undefined;
-    return mapProduct(data as unknown as ApiProduct);
+    const { data } = await publicApiGet<ApiProduct>(
+      `/v1/products/${encodeURIComponent(slug)}`,
+      { tags: [`product:${slug}`, "products"], revalidate: 60 },
+    );
+    if (!data) return undefined;
+    return mapProduct(data);
   } catch {
     return undefined;
   }
