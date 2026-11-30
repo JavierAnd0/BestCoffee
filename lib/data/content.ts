@@ -7,7 +7,8 @@ import {
   type ApiAnnouncement,
   type ApiHeroBlock,
 } from "../api/mappers";
-import { getProductBySlug } from "./products";
+import { cache } from "react";
+import { findListedProduct } from "./products";
 import { headers } from "next/headers";
 import { tenantCacheTag } from "./cache-tags";
 import type { ContentPageSlug, EditorialPageContent } from "../editorial-pages";
@@ -29,8 +30,8 @@ import type {
   FeaturedPackContent,
 } from "../types";
 
-// Shape of GET /v1/content/home. Next dedupes the fetch within one render, so
-// the four content getters below hit the network once total.
+// Shape of GET /v1/content/home. `fetchHome` está memoizado por request con
+// `cache()`, así los cuatro getters de abajo hacen un solo viaje a la API.
 interface HomeContent {
   announcements: ApiAnnouncement[];
   hero: ApiHeroBlock | null;
@@ -38,7 +39,7 @@ interface HomeContent {
   featuredBundle: { data: { title: string; productSlugs: string[] } } | null;
 }
 
-async function fetchHome(): Promise<HomeContent | null> {
+const fetchHome = cache(async (): Promise<HomeContent | null> => {
   try {
     const api = await apiServer();
     const { data, error } = await api.GET("/v1/content/home");
@@ -47,7 +48,7 @@ async function fetchHome(): Promise<HomeContent | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function getAnnounceMessages(): Promise<AnnounceMessage[]> {
   if (env.useMocks) return ANNOUNCE_MESSAGES;
@@ -68,7 +69,7 @@ export async function getHomeSpotlight(): Promise<SpotlightContent | null> {
   const home = await fetchHome();
   const spot = home?.spotlight?.data;
   if (!spot?.productSlug) return null;
-  const product = await getProductBySlug(spot.productSlug);
+  const product = await findListedProduct(spot.productSlug);
   if (!product) return null;
   return {
     eyebrow: "Destacado",
@@ -89,7 +90,7 @@ export async function getFeaturedPack(): Promise<FeaturedPackContent | null> {
   const slugs = bundle?.productSlugs ?? [];
   if (!bundle || slugs.length === 0) return null;
   // Price the bundle as the sum of each product's cheapest variant.
-  const products = await Promise.all(slugs.map((s) => getProductBySlug(s)));
+  const products = await Promise.all(slugs.map((s) => findListedProduct(s)));
   // Sin precio propio de paquete: no hay ahorro que anunciar.
   const found = products.filter((p) => p !== null && p !== undefined);
   const priceCents = found.reduce((sum, p) => sum + cheapestPriceCents(p), 0);

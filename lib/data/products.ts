@@ -2,13 +2,16 @@
 // USE_MOCKS=true. Pages import from here, never from /mocks directly, so the
 // API wiring lives in one place.
 
+import { cache } from "react";
 import { env } from "../env";
 import { apiServer } from "../api/client";
 import { mapProduct, type ApiProduct } from "../api/mappers";
 import { PRODUCTS, findProduct as findMock, bestsellers as bestMock } from "../mocks/products";
 import type { Product } from "../types";
 
-export async function listProducts(): Promise<Product[]> {
+// `cache()` memoiza por request: la portada pide la lista para los más vendidos,
+// el destacado y el paquete, y así sale un solo viaje a la API.
+export const listProducts = cache(async (): Promise<Product[]> => {
   if (env.useMocks) return PRODUCTS;
   try {
     const api = await apiServer();
@@ -33,6 +36,15 @@ export async function listProducts(): Promise<Product[]> {
   } catch {
     return [];
   }
+});
+
+/**
+ * Busca el producto en la lista ya cargada (memoizada) y solo si no está va a
+ * la ficha. Evita un segundo viaje a la API por cada producto de la portada.
+ */
+export async function findListedProduct(slug: string): Promise<Product | undefined> {
+  const listed = (await listProducts()).find((p) => p.slug === slug);
+  return listed ?? getProductBySlug(slug);
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | undefined> {
