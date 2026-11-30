@@ -74,17 +74,91 @@ export function CatalogFilters({
   const showGrind = grinds.length > 1 || grinds.some((g) => params.get("formato") === g.value);
   const anyGroup = showType || showRoast || showGrind;
 
+  // En móvil los grupos van plegados tras una fila de botones; se abre uno a la vez y se
+  // cierra al elegir. Desde `md` los tres están siempre a la vista.
+  const [open, setOpen] = useState<GroupKey | null>(null);
+  const baseId = useId();
+  const groups: { key: GroupKey; label: string; show: boolean; picked: string | null }[] = [
+    { key: "tipo", label: "Tipo", show: showType, picked: pickedLabel(types, params.get("tipo")) },
+    { key: "tueste", label: "Tueste", show: showRoast, picked: pickedLabel(roasts, params.get("tueste")) },
+    { key: "formato", label: "Molienda", show: showGrind, picked: pickedLabel(grinds, params.get("formato")) },
+  ];
+  const panel = (key: GroupKey) => ({
+    id: `${baseId}-${key}`,
+    // Elegir una opción (un enlace dentro) pliega el grupo en móvil.
+    onClick: (e: React.MouseEvent) => {
+      if ((e.target as HTMLElement).closest("a")) setOpen(null);
+    },
+    className: `${open === key ? "block" : "hidden"} md:block min-w-0`,
+  });
+
   return (
-    <div className="mb-10 border-b border-border pb-6">
+    <div className="mb-8 border-b border-border pb-4 md:mb-10 md:pb-6">
       {anyGroup && (
-        <div className="flex flex-col gap-6 lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-14 lg:gap-y-6">
-          {showType && <Chips legend="Tipo" param="tipo" options={types} params={params} />}
-          {showRoast && <RoastScale roasts={roasts} params={params} />}
-          {showGrind && <Chips legend="Molienda" param="formato" options={grinds} params={params} />}
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar md:hidden">
+          {groups
+            .filter((g) => g.show)
+            .map((g) => {
+              const expanded = open === g.key;
+              const active = g.picked != null;
+              return (
+                <button
+                  key={g.key}
+                  type="button"
+                  aria-expanded={expanded}
+                  aria-controls={`${baseId}-${g.key}`}
+                  onClick={() => setOpen(expanded ? null : g.key)}
+                  className={`inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm transition-colors ${
+                    active
+                      ? "border-foreground bg-foreground text-background"
+                      : expanded
+                        ? "border-foreground text-foreground"
+                        : "border-border text-foreground"
+                  }`}
+                >
+                  {active ? (
+                    <>
+                      <span className="sr-only">{g.label}: </span>
+                      {g.picked}
+                    </>
+                  ) : (
+                    g.label
+                  )}
+                  <ChevronDown
+                    className={`size-3.5 transition-transform ${expanded ? "rotate-180" : ""}`}
+                    aria-hidden
+                  />
+                </button>
+              );
+            })}
         </div>
       )}
 
-      <div className={`flex items-center justify-between gap-4 ${anyGroup ? "mt-6" : ""}`}>
+      {anyGroup && (
+        <div
+          className={`flex-col gap-6 md:mt-0 md:flex lg:flex-row lg:flex-wrap lg:items-start lg:gap-x-14 lg:gap-y-6 ${
+            open ? "mt-4 flex" : "hidden"
+          }`}
+        >
+          {showType && (
+            <div {...panel("tipo")}>
+              <Chips legend="Tipo" param="tipo" options={types} params={params} />
+            </div>
+          )}
+          {showRoast && (
+            <div {...panel("tueste")}>
+              <RoastScale roasts={roasts} params={params} />
+            </div>
+          )}
+          {showGrind && (
+            <div {...panel("formato")}>
+              <Chips legend="Molienda" param="formato" options={grinds} params={params} />
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className={`flex items-center justify-between gap-4 ${anyGroup ? "mt-4 md:mt-6" : ""}`}>
         <p className="text-sm text-muted-foreground tabular-nums" aria-live="polite">
           {total} {total === 1 ? "producto" : "productos"}
           {anyActive && (
@@ -122,7 +196,15 @@ export function CatalogFilters({
   );
 }
 
-const LABEL = "text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground";
+type GroupKey = "tipo" | "tueste" | "formato";
+
+/** Etiqueta corta de la opción elegida en un grupo, para el botón plegado en móvil. */
+function pickedLabel(options: FilterOption[], value: string | null) {
+  return options.find((o) => o.value === value)?.label ?? null;
+}
+
+// En móvil el botón ya nombra el grupo: la leyenda queda solo para lectores de pantalla.
+const LABEL = "text-[11px] font-medium uppercase tracking-[0.18em] text-muted-foreground max-md:sr-only";
 
 /** La escala de tueste en tres tramos tocables; el elegido se llena como en la ficha. */
 function RoastScale({ roasts, params }: { roasts: RoastOption[]; params: URLSearchParams }) {
@@ -274,7 +356,7 @@ function SortMenu({ label, children }: { label: string; children: React.ReactNod
         onClick={() => setOpen((v) => !v)}
         className="inline-flex h-9 items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
       >
-        Ordenar: <span className="text-foreground">{label}</span>
+        <span className="max-sm:sr-only">Ordenar:</span> <span className="text-foreground">{label}</span>
         <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
