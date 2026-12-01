@@ -134,7 +134,7 @@ export function DateTimeField({
   ];
 
   const selectClass =
-    "h-9 rounded-md border border-input bg-background px-2 text-sm tabular-nums outline-none focus-visible:border-foreground/40";
+    "h-9 rounded-md border border-input bg-background px-2 text-sm tabular-nums outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
   return (
     <div>
@@ -158,7 +158,7 @@ export function DateTimeField({
           <Popover.Trigger
             aria-labelledby={labelId}
             className={
-              "flex h-[38px] w-full items-center gap-2 rounded-md border bg-background pl-3 pr-9 text-left text-sm outline-none transition-colors focus-visible:border-foreground/40 " +
+              "flex h-[38px] w-full items-center gap-2 rounded-md border bg-background pl-3 pr-9 text-left text-sm outline-none transition-colors focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 " +
               (open ? "border-foreground/40" : "border-input hover:border-foreground/30")
             }
           >

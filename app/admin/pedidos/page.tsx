@@ -81,13 +81,14 @@ export default async function AdminOrdersPage({
               name="q"
               defaultValue={q ?? ""}
               placeholder="Buscar # pedido o cliente..."
-              className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-64 outline-none focus-visible:border-foreground/40"
+              aria-label="Buscar pedidos por número o cliente"
+              className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-64 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </form>
         }
       />
 
-      <div className="flex gap-2 text-xs">
+      <div className="flex flex-wrap gap-2 text-xs">
         {FILTERS.map((f) => {
           const isCurrent = f.value === activeStatus;
           const params = new URLSearchParams();

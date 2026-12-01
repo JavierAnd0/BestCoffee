@@ -51,7 +51,7 @@ export function AdminReviewsClient({ initialReviews }: { initialReviews: AdminRe
 
   return (
     <div className="space-y-4">
-      <div className="flex gap-2 text-xs">
+      <div className="flex flex-wrap gap-2 text-xs">
         {TABS.map((t) => (
           <button
             key={t.key}

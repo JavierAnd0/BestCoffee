@@ -108,7 +108,8 @@ export default async function BlogArticle({
                 unoptimized={cover.unoptimized}
                 alt=""
                 fill
-                priority
+                fetchPriority="high"
+                loading="eager"
                 sizes="(min-width: 1024px) 1024px, 100vw"
                 className="object-cover"
               />

@@ -329,6 +329,7 @@ function Chips({
 function SortMenu({ label, children }: { label: string; children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
   const id = useId();
 
   useEffect(() => {
@@ -337,7 +338,10 @@ function SortMenu({ label, children }: { label: string; children: React.ReactNod
       if (!ref.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      // El foco vuelve al botón en vez de perderse en el <body>.
+      buttonRef.current?.focus();
     };
     document.addEventListener("pointerdown", onDown);
     document.addEventListener("keydown", onKey);
@@ -348,8 +352,16 @@ function SortMenu({ label, children }: { label: string; children: React.ReactNod
   }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div
+      ref={ref}
+      className="relative"
+      // Con Tab fuera del menú se cierra, igual que al tocar fuera.
+      onBlur={(e) => {
+        if (!ref.current?.contains(e.relatedTarget as Node | null)) setOpen(false);
+      }}
+    >
       <button
+        ref={buttonRef}
         type="button"
         aria-expanded={open}
         aria-controls={id}
@@ -360,6 +372,8 @@ function SortMenu({ label, children }: { label: string; children: React.ReactNod
         <ChevronDown className={`size-3.5 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </button>
       {open && (
+        // Delegación: cierra al elegir una de las opciones (son <Link>, alcanzables con Tab).
+        // unslop-anything-ignore clickable-div
         <div
           id={id}
           onClick={() => setOpen(false)}

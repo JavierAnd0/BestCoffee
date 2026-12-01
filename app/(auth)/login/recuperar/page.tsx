@@ -60,7 +60,7 @@ export default function RecuperarPasswordPage() {
               </div>
               <Link
                 href="/login"
-                className="inline-flex h-10 items-center justify-center rounded-lg bg-accent text-accent-foreground px-6 text-sm font-medium transition-all hover:bg-accent/85"
+                className="inline-flex h-10 items-center justify-center rounded-lg bg-accent text-accent-foreground px-6 text-sm font-medium transition-colors hover:bg-accent/85"
               >
                 Volver al login
               </Link>
@@ -96,7 +96,7 @@ export default function RecuperarPasswordPage() {
                       autoComplete="email"
                       required
                       placeholder="tu@correo.com"
-                      className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 pl-9 text-sm outline-none placeholder:text-muted-foreground/50 focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 transition-shadow"
+                      className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 pl-9 text-sm outline-none placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 transition-shadow"
                     />
                     <Mail className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                   </div>
@@ -105,7 +105,7 @@ export default function RecuperarPasswordPage() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-accent text-accent-foreground text-sm font-medium transition-all hover:bg-accent/85 active:translate-y-px disabled:opacity-70 disabled:pointer-events-none"
+                  className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-accent text-accent-foreground text-sm font-medium transition-[background-color,translate,opacity] hover:bg-accent/85 active:translate-y-px disabled:opacity-70 disabled:pointer-events-none"
                 >
                   {isPending && <Loader2 className="size-4 animate-spin" />}
                   {isPending ? "Enviando instrucciones…" : "Enviar enlace de recuperación"}

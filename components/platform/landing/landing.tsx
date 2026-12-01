@@ -190,7 +190,7 @@ export function PlatformLanding({
       <header className={styles.hero}>
         <div className={styles.heroPhoto}>
           <div className={styles.heroPhotoMove} ref={photoRef}>
-            <Image src="/img/molienda-barista.jpg" alt="" fill priority sizes="100vw" />
+            <Image src="/img/molienda-barista.jpg" alt="" fill fetchPriority="high" loading="eager" sizes="100vw" />
           </div>
         </div>
         <div className={styles.heroInner} ref={innerRef}>

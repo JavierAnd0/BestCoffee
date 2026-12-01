@@ -6,10 +6,10 @@ export interface AdminKpi {
 }
 
 export const ADMIN_KPIS: AdminKpi[] = [
-  { label: "Ventas hoy", value: "$2.847.000", hint: "12 pedidos", delta: { value: "+18%", positive: true } },
-  { label: "Ventas del mes", value: "$48.320.000", hint: "324 pedidos", delta: { value: "+9%", positive: true } },
-  { label: "Suscripciones activas", value: "186", hint: "+12 nuevas esta semana", delta: { value: "+7%", positive: true } },
-  { label: "Stock bajo", value: "4", hint: "Productos por debajo del umbral", delta: { value: "+2", positive: false } },
+  { label: "Ventas hoy", value: "$2.847.000", hint: "12 pedidos", delta: { value: "+18% vs ayer", positive: true } },
+  { label: "Ventas del mes", value: "$48.320.000", hint: "324 pedidos", delta: { value: "+9% vs mes pasado", positive: true } },
+  { label: "Suscripciones activas", value: "186", hint: "+12 nuevas esta semana", delta: { value: "+7% vs mes pasado", positive: true } },
+  { label: "Stock bajo", value: "4", hint: "Productos por debajo del umbral", delta: { value: "+2 vs ayer", positive: false } },
 ];
 
 // Daily sales for the last 14 days — used by the dashboard SVG bar chart.

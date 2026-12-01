@@ -146,8 +146,13 @@ export function OrderSummary({
             </div>
           ) : (
             <div className="flex gap-2">
+              <label htmlFor="coupon-code" className="sr-only">
+                Código de descuento
+              </label>
               <input
+                id="coupon-code"
                 type="text"
+                autoComplete="off"
                 value={couponInput}
                 onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                 onKeyDown={(e) => {
@@ -157,7 +162,7 @@ export function OrderSummary({
                   }
                 }}
                 placeholder="Código de descuento"
-                className="flex-1 uppercase rounded-lg border border-input bg-background px-3 py-1.5 text-xs outline-none focus-visible:border-ring placeholder:normal-case placeholder:text-muted-foreground"
+                className="flex-1 uppercase rounded-lg border border-input bg-background px-3 py-1.5 text-base sm:text-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 placeholder:normal-case placeholder:text-muted-foreground"
               />
               <Button
                 type="button"
@@ -177,7 +182,7 @@ export function OrderSummary({
               className={
                 "text-xs flex items-center gap-1 " +
                 (couponFeedback.type === "success"
-                  ? "text-emerald-600 dark:text-emerald-400"
+                  ? "text-emerald-700"
                   : "text-destructive")
               }
             >
@@ -195,7 +200,7 @@ export function OrderSummary({
           label="Envío"
           value={
             hasFreeShipping ? (
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="text-emerald-700 font-medium">
                 Gratis
               </span>
             ) : (
@@ -207,7 +212,7 @@ export function OrderSummary({
           <Row
             label={`Descuento cupón (${appliedDiscount.code})`}
             value={
-              <span className="text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="text-emerald-700 font-medium">
                 –{formatCop(discountAmountCents)}
               </span>
             }

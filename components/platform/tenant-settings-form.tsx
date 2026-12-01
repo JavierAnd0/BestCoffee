@@ -218,7 +218,7 @@ export function TenantSettingsForm({
                 setFeatures((f) => ({ ...f, maxProducts: parseInt(e.target.value, 10) || 0 }));
                 setSaved(false);
               }}
-              className="w-24 rounded-md border border-input bg-background px-2 py-1.5 text-sm text-right outline-none focus-visible:border-foreground/40"
+              className="w-24 rounded-md border border-input bg-background px-2 py-1.5 text-sm text-right outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </div>
         </div>

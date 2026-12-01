@@ -128,7 +128,7 @@ export function LoginForm({
                 autoComplete="email"
                 required
                 placeholder="tu@correo.com"
-                className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm outline-none placeholder:text-muted-foreground/50 focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 transition-shadow"
+                className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm outline-none placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 transition-shadow"
               />
             </label>
 
@@ -146,7 +146,7 @@ export function LoginForm({
                   autoComplete="current-password"
                   required
                   placeholder="••••••••"
-                  className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 pr-10 text-sm outline-none placeholder:text-muted-foreground/50 focus-visible:border-foreground/40 focus-visible:ring-2 focus-visible:ring-ring/30 transition-shadow"
+                  className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 pr-10 text-sm outline-none placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 transition-shadow"
                 />
                 <Tooltip content={showPwd ? "Ocultar contraseña" : "Mostrar contraseña"}>
                   <button
@@ -172,7 +172,7 @@ export function LoginForm({
             <button
               type="submit"
               disabled={isPending}
-              className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-accent text-accent-foreground text-sm font-medium transition-all hover:bg-accent/85 active:translate-y-px disabled:opacity-70 disabled:pointer-events-none"
+              className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-accent text-accent-foreground text-sm font-medium transition-[background-color,translate,opacity] hover:bg-accent/85 active:translate-y-px disabled:opacity-70 disabled:pointer-events-none"
             >
               {isPending && <Loader2 className="size-4 animate-spin" />}
               {isPending ? "Verificando…" : "Iniciar sesión"}

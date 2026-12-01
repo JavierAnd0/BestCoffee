@@ -479,7 +479,7 @@ export function ScrollStory({ content }: { content: HeroContent }) {
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <Link
               href={content.ctaPrimaryHref}
-              className="group inline-flex items-center gap-3 px-7 py-4 text-xs uppercase tracking-[0.18em] font-semibold rounded-full transition-all duration-300 shadow-lg hover:scale-[1.02]"
+              className="group inline-flex items-center gap-3 px-7 py-4 text-xs uppercase tracking-[0.18em] font-semibold rounded-full transition-[scale] duration-300 shadow-lg hover:scale-[1.02]"
               style={{
                 backgroundColor: "var(--foreground)",
                 color: "var(--background)",

@@ -98,7 +98,8 @@ export default async function ProductsListPage({
                 name="q"
                 defaultValue={q ?? ""}
                 placeholder="Buscar productos"
-                className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-64 outline-none focus-visible:border-foreground/40"
+                aria-label="Buscar productos"
+                className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-64 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
             </form>
             <Button render={<Link href="/admin/productos/nuevo"><Plus className="size-4" />Nuevo producto</Link>} />
@@ -106,7 +107,7 @@ export default async function ProductsListPage({
         }
       />
 
-      <div className="flex gap-2 text-xs">
+      <div className="flex flex-wrap gap-2 text-xs">
         {FILTERS.map((f) => {
           const isCurrent = f.value === activeStatus;
           const params = new URLSearchParams();

@@ -413,6 +413,7 @@ export function AdminOrderDetailClient({ order }: { order: AdminOrderDetailData 
               value={internalNotes}
               onChange={(e) => setInternalNotes(e.target.value)}
               placeholder="Notas privadas del pedido…"
+              aria-label="Notas internas del pedido"
               className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs resize-y"
             />
             <Button

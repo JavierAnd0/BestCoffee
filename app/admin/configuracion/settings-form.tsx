@@ -231,7 +231,7 @@ function Field({
         min={type === "number" ? 0 : undefined}
         defaultValue={value}
         placeholder={placeholder}
-        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
     </label>

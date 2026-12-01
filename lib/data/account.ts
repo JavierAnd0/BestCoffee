@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { env } from "../env";
-import { customerFetch } from "../api/gateway";
+import { customerFetch, type GatewayResult } from "../api/gateway";
 import {
   decodeJwtClaims,
   formatNameFromEmail,
@@ -282,14 +282,24 @@ function mapOrder(o: ApiOrder): MockOrder {
   };
 }
 
+/**
+ * Las listas de la cuenta lanzan si la API falla: "Aún no tienes pedidos" solo
+ * cuando de verdad no hay. El error lo atrapa `cuenta/error.tsx` con "Reintentar".
+ * 402 = la función no está en el plan de la tienda; eso sí es una lista vacía.
+ */
+function listOrThrow<T>(res: GatewayResult<unknown>, what: string): T[] {
+  if (res.ok) return items<T>(res.data);
+  if (res.status === 402) return [];
+  throw new Error(`No se pudieron cargar ${what} (HTTP ${res.status})`);
+}
+
 export async function getCustomerOrders(): Promise<MockOrder[]> {
   if (env.useMocks) return MOCK_ORDERS;
   const { token, isMockSession } = await getCustomerSession();
   if (!token) return [];
   if (isMockSession) return MOCK_ORDERS;
   const res = await customerFetch<unknown>("/v1/orders");
-  if (!res.ok) return [];
-  return items<ApiOrder>(res.data).map(mapOrder);
+  return listOrThrow<ApiOrder>(res, "tus pedidos").map(mapOrder);
 }
 
 export async function getCustomerOrder(id: string): Promise<MockOrder | null> {
@@ -429,8 +439,7 @@ export async function getCustomerSubscriptions(): Promise<CustomerSubscription[]
   if (!token) return [];
   if (isMockSession) return MOCK_SUBSCRIPTIONS;
   const res = await customerFetch<unknown>("/v1/subscriptions?limit=50");
-  if (!res.ok) return [];
-  return items<ApiSubscription>(res.data).map(mapSubscription);
+  return listOrThrow<ApiSubscription>(res, "tus suscripciones").map(mapSubscription);
 }
 
 // ── Addresses ─────────────────────────────────────────────────────────────────
@@ -480,6 +489,5 @@ export async function getCustomerAddresses(): Promise<MockAddress[]> {
   if (!token) return [];
   if (isMockSession) return MOCK_ADDRESSES;
   const res = await customerFetch<unknown>("/v1/customers/me/addresses");
-  if (!res.ok) return [];
-  return items<ApiAddress>(res.data).map(mapAddress);
+  return listOrThrow<ApiAddress>(res, "tus direcciones").map(mapAddress);
 }

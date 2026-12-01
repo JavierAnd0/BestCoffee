@@ -197,7 +197,7 @@ export function CreateTenantForm() {
 }
 
 const inputClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40 transition-colors";
+  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 transition-colors";
 
 function Field({
   label,
@@ -211,13 +211,13 @@ function Field({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label className="text-sm font-medium">
+    <label className="block space-y-1.5">
+      <span className="block text-sm font-medium">
         {label}
         {required && <span className="text-red-500 ml-0.5">*</span>}
         {hint && <span className="font-normal text-muted-foreground ml-1.5">— {hint}</span>}
-      </label>
+      </span>
       {children}
-    </div>
+    </label>
   );
 }

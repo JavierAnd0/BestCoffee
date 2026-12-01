@@ -135,7 +135,7 @@ export function Footer({
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="tu@correo.com"
-                  className="flex-1 bg-transparent text-sm outline-none placeholder:text-white/25 text-white font-light"
+                  className="flex-1 bg-transparent text-sm placeholder:text-white/25 text-white font-light"
                 />
                 <Button
                   type="submit"

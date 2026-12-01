@@ -435,7 +435,8 @@ function InlineMenu({ editor }: { editor: Editor }) {
             onChange={(e) => setUrl(e.target.value)}
             onKeyDown={(e) => e.key === "Escape" && setLinking(false)}
             placeholder="Pega el enlace y pulsa Enter"
-            className="h-8 w-64 rounded-sm bg-transparent px-2 text-sm outline-none"
+            aria-label="Enlace"
+            className="h-8 w-64 rounded-sm bg-transparent px-2 text-sm"
           />
         </form>
       ) : (
@@ -483,7 +484,7 @@ function ImageMenu({ editor }: { editor: Editor }) {
         onChange={(e) => editor.chain().updateAttributes("image", { alt: e.target.value }).run()}
         placeholder="Describe la imagen (ayuda en Google)"
         aria-label="Descripción de la imagen"
-        className="h-8 w-72 rounded-sm bg-transparent px-2 text-sm outline-none"
+        className="h-8 w-72 rounded-sm bg-transparent px-2 text-sm"
       />
       <Tool label="Quitar imagen" onClick={() => editor.chain().focus().deleteSelection().run()} icon={Trash2} />
     </BubbleMenu>

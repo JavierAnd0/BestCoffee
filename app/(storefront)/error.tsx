@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { Clock, Check } from "lucide-react";
+import { ShoppingBag, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 function CoffeeZero() {
@@ -26,10 +26,10 @@ function CoffeeZero() {
 
 export default function StorefrontError({
   error,
-  reset,
+  retry,
 }: {
   error: Error & { digest?: string };
-  reset: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error("Storefront error:", error);
@@ -56,19 +56,19 @@ export default function StorefrontError({
       </h1>
 
       <p className="text-sm text-muted-foreground leading-relaxed max-w-xs mb-8">
-        Algo se rompió de nuestro lado —no fue culpa tuya. Nuestro equipo ya
-        tiene el trapo en la mano y está limpiando el desastre.
+        Algo se rompió de nuestro lado —no fue culpa tuya. Vuelve a intentarlo;
+        si sigue fallando, espera unos minutos.
       </p>
 
       <div className="border border-dashed border-accent/40 rounded px-5 py-3.5 max-w-sm mb-10 flex items-start gap-3 text-left">
-        <Clock className="size-4 text-muted-foreground mt-0.5 shrink-0" />
+        <ShoppingBag className="size-4 text-muted-foreground mt-0.5 shrink-0" />
         <p className="text-xs text-muted-foreground">
-          Estamos trabajando para arreglarlo · vuelve a intentar en unos minutos
+          Tu carrito sigue guardado en este navegador.
         </p>
       </div>
 
       <div className="flex flex-wrap justify-center gap-3">
-        <Button size="lg" onClick={reset} className="gap-2">
+        <Button size="lg" onClick={() => retry()} className="gap-2">
           <Check className="size-3.5" />
           Reintentar
         </Button>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +22,13 @@ const TYPE_LABEL = {
   DECAF: "Descafeinado",
   ACCESSORY: "Accesorio de Barismo",
 } as const;
+
+/** Filtro del catálogo para cada tipo (los accesorios no tienen uno propio). */
+const TYPE_FILTER: Partial<Record<keyof typeof TYPE_LABEL, string>> = {
+  BLEND: "mezcla",
+  SINGLE_ORIGIN: "origen",
+  DECAF: "descafeinado",
+};
 
 export async function generateMetadata({
   params,
@@ -95,9 +103,21 @@ export default async function ProductPage({
         ]}
       />
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10">
-        <nav className="text-xs text-muted-foreground mb-6">
-          Inicio / Catálogo /{" "}
-          <span className="text-foreground">{TYPE_LABEL[product.type]}</span>
+        <nav aria-label="Ruta" className="text-xs text-muted-foreground mb-6">
+          <Link href="/" className="hover:text-foreground">Inicio</Link>
+          {" / "}
+          <Link href="/catalogo" className="hover:text-foreground">Catálogo</Link>
+          {" / "}
+          {TYPE_FILTER[product.type] ? (
+            <Link
+              href={`/catalogo?tipo=${TYPE_FILTER[product.type]}`}
+              className="text-foreground hover:underline underline-offset-4"
+            >
+              {TYPE_LABEL[product.type]}
+            </Link>
+          ) : (
+            <span className="text-foreground">{TYPE_LABEL[product.type]}</span>
+          )}
         </nav>
 
         <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">

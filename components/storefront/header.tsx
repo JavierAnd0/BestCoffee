@@ -186,11 +186,12 @@ export function Header({
             <Search className="size-4 text-muted-foreground shrink-0" />
             <input
               type="search"
+              aria-label="Buscar en la tienda"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar café por origen, nota de sabor (cacao, jazmín, panela) o accesorio…"
               autoFocus
-              className="flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+              className="flex-1 bg-transparent text-sm placeholder:text-muted-foreground"
             />
             <button
               type="submit"

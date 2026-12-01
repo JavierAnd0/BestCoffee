@@ -87,6 +87,7 @@ export function PageImage({
   url?: string;
   alt?: string;
   sizes: string;
+  /** Foto principal de la página (LCP): se descarga primero. */
   priority?: boolean;
   className?: string;
 }) {
@@ -98,7 +99,8 @@ export function PageImage({
       unoptimized={img.unoptimized}
       alt={alt ?? ""}
       fill
-      priority={priority}
+      fetchPriority={priority ? "high" : undefined}
+      loading={priority ? "eager" : undefined}
       sizes={sizes}
       className={className}
     />

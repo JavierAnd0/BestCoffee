@@ -64,7 +64,8 @@ export default async function GuiaPage({
             unoptimized={cover.unoptimized}
             alt=""
             fill
-            priority
+            fetchPriority="high"
+            loading="eager"
             sizes="(min-width: 768px) 768px, 100vw"
             className="object-cover"
           />

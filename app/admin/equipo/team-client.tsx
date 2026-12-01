@@ -244,7 +244,7 @@ export function AddMemberDialog() {
                 value={accessLink(added.email)}
                 onFocus={(e) => e.currentTarget.select()}
                 aria-label="Enlace de acceso"
-                className="w-full rounded-md border border-input bg-muted/40 px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+                className="w-full rounded-md border border-input bg-muted/40 px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <DialogFooter className="pt-2">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>
@@ -292,7 +292,7 @@ export function AddMemberDialog() {
                       required
                       autoComplete="off"
                       placeholder="persona@correo.com"
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                     />
                   </label>
                   <label className="block">
@@ -301,7 +301,7 @@ export function AddMemberDialog() {
                       name="name"
                       maxLength={120}
                       autoComplete="off"
-                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+                      className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                     />
                   </label>
                 </div>

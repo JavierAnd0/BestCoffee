@@ -15,7 +15,8 @@ function ImageBlock({ title }: { title: string }) {
         fill
         sizes="(min-width: 1024px) 50vw, 100vw"
         className="object-cover object-center scale-[1.02] hover:scale-105 transition-transform duration-1000 ease-out"
-        priority
+        fetchPriority="high"
+        loading="eager"
       />
       {/* Sombra y viñeta elegante */}
       <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/20" />

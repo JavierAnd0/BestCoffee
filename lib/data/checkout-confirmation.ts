@@ -36,7 +36,8 @@ export async function getCheckoutConfirmation(
 
   const [orderRes, subs] = await Promise.all([
     customerFetch<ApiOrderDetail>(`/v1/orders/${encodeURIComponent(orderId)}`),
-    subscriptionIds.length ? getCustomerSubscriptions() : Promise.resolve([]),
+    // La confirmación ya tiene el pedido: si las suscripciones fallan, se muestra sin ellas.
+    subscriptionIds.length ? getCustomerSubscriptions().catch(() => []) : Promise.resolve([]),
   ]);
 
   const wanted = new Set(subscriptionIds);

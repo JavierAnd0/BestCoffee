@@ -248,6 +248,8 @@ export default async function CatalogoPage({ searchParams }: { searchParams?: Pr
         </div>
       ) : (
         <>
+          {/* Las fichas son h3: este h2 evita el salto h1 → h3 para lectores de pantalla. */}
+          <h2 className="sr-only">Productos</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-12">
             {pageItems.map((p) => (
               <ProductCard key={p.id} product={p} imageHeight={220} />
