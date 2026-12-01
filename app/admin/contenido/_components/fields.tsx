@@ -2,7 +2,7 @@
 // resto del panel (etiqueta en versalitas, campo con borde fino).
 
 export const inputClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40";
+  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function FieldLabel({
   label,

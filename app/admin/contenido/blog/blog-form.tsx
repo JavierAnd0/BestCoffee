@@ -497,7 +497,7 @@ export function BlogForm({ post, siteHost }: { post?: AdminBlogPost; siteHost: s
                 : "Se crea sola a partir del título. Cámbiala solo si quieres una más corta."
             }
           >
-            <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-foreground/40">
+            <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
               <span className="flex items-center bg-muted/40 px-2.5 text-xs text-muted-foreground">/blog/</span>
               <input
                 value={slug}

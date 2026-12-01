@@ -96,7 +96,8 @@ export default async function AdminSubscriptionsPage({
               name="q"
               defaultValue={q ?? ""}
               placeholder="Buscar cliente o producto"
-              className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-72 max-w-full outline-none focus-visible:border-foreground/40"
+              aria-label="Buscar suscripciones por cliente o producto"
+              className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-72 max-w-full outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </form>
         }

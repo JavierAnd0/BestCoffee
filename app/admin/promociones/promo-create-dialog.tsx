@@ -66,7 +66,7 @@ export function PromoCreateDialog() {
                 name="code"
                 required
                 placeholder="BIENVENIDO15"
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-mono uppercase outline-none focus-visible:border-foreground/40"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm font-mono uppercase outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
             </label>
 
@@ -79,7 +79,7 @@ export function PromoCreateDialog() {
                   name="type"
                   value={type}
                   onChange={(e) => setType(e.target.value as "PERCENTAGE" | "FIXED")}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 >
                   <option value="PERCENTAGE">Porcentaje (%)</option>
                   <option value="FIXED">Monto fijo (COP)</option>
@@ -98,7 +98,7 @@ export function PromoCreateDialog() {
                   min={1}
                   max={type === "PERCENTAGE" ? 100 : undefined}
                   defaultValue={type === "PERCENTAGE" ? 15 : 10000}
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40 tabular-nums"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 tabular-nums"
                 />
               </label>
             </div>
@@ -113,7 +113,7 @@ export function PromoCreateDialog() {
                   type="number"
                   min={1}
                   placeholder="Sin límite"
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40 tabular-nums"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 tabular-nums"
                 />
               </label>
 
@@ -124,7 +124,7 @@ export function PromoCreateDialog() {
                 <input
                   name="endsAt"
                   type="date"
-                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+                  className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 />
               </label>
             </div>
@@ -138,7 +138,7 @@ export function PromoCreateDialog() {
                 type="number"
                 min={0}
                 placeholder="Sin mínimo"
-                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40 tabular-nums"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 tabular-nums"
               />
             </label>
 

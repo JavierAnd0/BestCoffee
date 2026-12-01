@@ -56,7 +56,9 @@ function CameraRig({ progress }: { progress: MotionValue<number> }) {
     const hopperLift =
       0.9 * smoothstep(0.12, 0.18, p) * (1 - smoothstep(0.31, 0.37, p)) + 0.8 * smoothstep(0.14, 0.18, p) * (1 - smoothstep(0.22, 0.27, p));
     const mokaLift = 1.2 * smoothstep(0.58, 0.64, p) * (1 - smoothstep(0.74, 0.8, p));
-    const lift = portrait ? 1.45 * (dist / baseDist) + grindLift + hopperLift + mokaLift : 0;
+    // El cierre lleva botón y su texto es más alto: la taza sube para no quedar encima del título.
+    const cupLift = 0.9 * smoothstep(0.86, 0.95, p);
+    const lift = portrait ? 1.45 * (dist / baseDist) + grindLift + hopperLift + mokaLift + cupLift : 0;
     cam.fov = fov;
     cam.updateProjectionMatrix();
 

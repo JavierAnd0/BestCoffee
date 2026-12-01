@@ -168,9 +168,10 @@ export function TenantBillingForm({
       {/* Comisión por ventas */}
       {type === "COMMISSION" && (
         <div className="space-y-2 rounded-md border border-border p-3">
-          <label className="text-sm font-medium">% de comisión sobre ventas</label>
+          <label htmlFor="billing-commission" className="text-sm font-medium">% de comisión sobre ventas</label>
           <div className="flex items-center gap-2">
             <input
+              id="billing-commission"
               type="number"
               min={0}
               max={100}
@@ -178,7 +179,7 @@ export function TenantBillingForm({
               value={commissionPct}
               onChange={(e) => { setCommissionPct(e.target.value); dirty(); }}
               placeholder="8"
-              className="w-28 rounded-md border border-input bg-background px-3 py-2 text-sm text-right outline-none focus-visible:border-foreground/40"
+              className="w-28 rounded-md border border-input bg-background px-3 py-2 text-sm text-right outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
             <span className="text-sm text-muted-foreground">%</span>
           </div>
@@ -255,17 +256,18 @@ export function TenantBillingForm({
       {/* Monto + ciclo */}
       <div className="grid sm:grid-cols-2 gap-4">
         <div className="space-y-1.5">
-          <label className="text-sm font-medium">
+          <label htmlFor="billing-amount" className="text-sm font-medium">
             {isRecurring ? "Monto por cobro (COP)" : "Monto del pago (COP)"}
           </label>
           <input
+            id="billing-amount"
             type="number"
             min={0}
             step={1000}
             value={amount}
             onChange={(e) => { setAmount(e.target.value); dirty(); }}
             placeholder="200000"
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </div>
 
@@ -357,7 +359,7 @@ function DateField({
         type="date"
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       />
     </div>
   );

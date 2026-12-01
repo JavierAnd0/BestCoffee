@@ -15,7 +15,7 @@ import {
   Plus,
   AlertCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { OrderSummary } from "./order-summary";
 import { useCart } from "./cart-context";
@@ -422,10 +422,10 @@ export function CheckoutWizard({
           Para proceder con el pago, agrega cafés en grano, mezclas de temporada o una suscripción desde nuestro catálogo.
         </p>
         <div className="mt-8">
-          <Link href="/catalogo">
-            <Button size="lg" className="gap-2">
-              Explorar cafés disponibles <ArrowRight className="size-4" />
-            </Button>
+          {/* Un enlace con aspecto de botón: navega, así que se anuncia como enlace
+              (Button con render le pondría role="button"). */}
+          <Link href="/catalogo" className={buttonVariants({ size: "lg", className: "gap-2" })}>
+            Explorar cafés disponibles <ArrowRight className="size-4" />
           </Link>
         </div>
       </div>
@@ -434,6 +434,8 @@ export function CheckoutWizard({
 
   return (
     <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 py-10 grid lg:grid-cols-[1fr_400px] gap-12">
+      {/* Título de la página para lectores de pantalla; los pasos son sus h2. */}
+      <h1 className="sr-only">Finalizar compra</h1>
       <div className="space-y-5">
         <Link
           href="/catalogo"
@@ -533,41 +535,53 @@ export function CheckoutWizard({
           {/* Si el cliente tiene direcciones guardadas */}
           {savedAddresses.length > 0 && (
             <div className="mb-5 space-y-3">
-              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <p id="saved-addresses-label" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 Direcciones guardadas en tu cuenta:
               </p>
-              <div className="grid sm:grid-cols-2 gap-2.5">
+              <div role="group" aria-labelledby="saved-addresses-label" className="grid sm:grid-cols-2 gap-2.5">
                 {savedAddresses.map((addr) => {
                   const isSelected = selectedAddressId === addr.id;
                   return (
-                    <div
+                    // Botón real: se elige con Tab + Enter/Espacio y el lector de
+                    // pantalla anuncia cuál está seleccionada (aria-pressed).
+                    <button
+                      type="button"
                       key={addr.id}
+                      aria-pressed={isSelected}
                       onClick={() => handleSelectSavedAddress(addr)}
                       className={
-                        "rounded-xl border p-3.5 cursor-pointer transition-all flex flex-col justify-between text-left " +
+                        "rounded-xl border p-3.5 cursor-pointer transition-colors flex flex-col justify-between text-left " +
                         (isSelected
                           ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                           : "border-border bg-card hover:border-foreground/30")
                       }
                     >
-                      <div className="flex items-center justify-between mb-1.5">
-                        <div className="flex items-center gap-1.5 font-medium text-xs">
+                      <span className="flex items-center justify-between mb-1.5">
+                        <span className="flex items-center gap-1.5 font-medium text-xs">
                           <MapPin className="size-3.5 text-primary" />
                           <span>{addr.label || "Dirección"}</span>
-                        </div>
-                        {addr.isDefault && (
-                          <Badge variant="outline" className="text-[10px] py-0 h-4 font-normal">
-                            Predeterminada
-                          </Badge>
+                        </span>
+                        {isSelected ? (
+                          // La selección no depende solo del color del borde.
+                          <span aria-hidden className="inline-flex items-center gap-1 text-[11px] font-semibold text-primary">
+                            <Check className="size-3.5" />
+                            Seleccionada
+                          </span>
+                        ) : (
+                          addr.isDefault && (
+                            <Badge variant="outline" className="text-[10px] py-0 h-4 font-normal">
+                              Predeterminada
+                            </Badge>
+                          )
                         )}
-                      </div>
-                      <p className="text-xs font-medium text-foreground truncate">
+                      </span>
+                      <span className="block text-xs font-medium text-foreground truncate">
                         {addr.line1 || addr.line}
-                      </p>
-                      <p className="text-[11px] text-muted-foreground">
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">
                         {[addr.line2, addr.city, addr.state].filter(Boolean).join(", ")}
-                      </p>
-                    </div>
+                      </span>
+                    </button>
                   );
                 })}
               </div>
@@ -575,6 +589,7 @@ export function CheckoutWizard({
               <div className="pt-2">
                 <button
                   type="button"
+                  aria-pressed={selectedAddressId === "custom"}
                   onClick={() => setSelectedAddressId("custom")}
                   className={
                     "text-xs font-medium inline-flex items-center gap-1.5 transition-colors " +
@@ -942,9 +957,9 @@ function StepBlock({
         >
           {state === "done" ? <Check className="size-3.5" strokeWidth={3} /> : n}
         </span>
-        <h3 className="font-display text-lg font-semibold flex-1 tracking-tight">
+        <h2 className="font-display text-lg font-semibold flex-1 tracking-tight">
           {title}
-        </h3>
+        </h2>
         {state === "done" && onEdit && (
           <button
             onClick={onEdit}

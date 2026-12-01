@@ -163,7 +163,7 @@ export function GuideForm({ guide }: { guide?: AdminBrewGuide }) {
                 maxLength={80}
                 required
                 placeholder="V60, Chemex, Prensa francesa…"
-                className="w-full rounded-md border border-input bg-background px-3 py-2 font-display text-2xl outline-none focus-visible:border-foreground/40"
+                className="w-full rounded-md border border-input bg-background px-3 py-2 font-display text-2xl outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
               />
               <p className="mt-1 text-xs text-muted-foreground">Es el título grande que ve tu cliente.</p>
             </div>
@@ -238,7 +238,7 @@ export function GuideForm({ guide }: { guide?: AdminBrewGuide }) {
                   </div>
                   <div>
                     <label className={label} htmlFor="g-slug">Dirección</label>
-                    <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-foreground/40">
+                    <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
                       <span className="flex items-center bg-muted/40 px-2.5 text-xs text-muted-foreground">/guias/</span>
                       <input
                         id="g-slug"
@@ -292,7 +292,7 @@ export function GuideForm({ guide }: { guide?: AdminBrewGuide }) {
                   maxLength={60}
                   placeholder="Otra: como sal de mesa…"
                   aria-label="Otra molienda"
-                  className="h-8 min-w-40 flex-1 rounded-full border border-dashed border-border bg-transparent px-3 text-sm outline-none focus:border-foreground/40"
+                  className="h-8 min-w-40 flex-1 rounded-full border border-dashed border-border bg-transparent px-3 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
                 />
               </div>
             </div>
@@ -319,7 +319,7 @@ export function GuideForm({ guide }: { guide?: AdminBrewGuide }) {
                         onChange={(e) => update(s.key, { title: e.target.value })}
                         placeholder="Nombre del paso: Bloom, Vierte, Presiona…"
                         aria-label={`Nombre del paso ${i + 1}`}
-                        className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none"
+                        className="min-w-0 flex-1 bg-transparent text-sm font-medium"
                       />
                       <div className="flex shrink-0 gap-0.5">
                         <Button type="button" size="icon-sm" variant="ghost" aria-label="Subir paso" title="Subir" disabled={i === 0} onClick={() => move(i, -1)}>
@@ -374,7 +374,7 @@ export function GuideForm({ guide }: { guide?: AdminBrewGuide }) {
                         <label className="mb-1 flex items-center gap-1 text-xs text-muted-foreground" htmlFor={`w-${s.key}`}>
                           <Droplets className="size-3" /> Agua hasta
                         </label>
-                        <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-foreground/40">
+                        <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
                           <input
                             id={`w-${s.key}`}
                             value={s.waterG ?? ""}
@@ -510,7 +510,7 @@ function UnitField({
   return (
     <label className="block">
       <span className={label}>{text}</span>
-      <span className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-foreground/40">
+      <span className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         <input
           value={value ?? ""}
           inputMode="decimal"

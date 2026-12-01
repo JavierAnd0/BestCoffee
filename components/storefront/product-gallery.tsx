@@ -22,7 +22,10 @@ export function ProductGallery({ images, name }: { images: ProductImage[]; name:
             src={current.url}
             alt={current.alt ?? name}
             fill
-            priority
+            // La foto principal es el LCP de la ficha. `priority` está obsoleto en
+            // Next 16 y ya no subía la prioridad de descarga.
+            fetchPriority="high"
+            loading="eager"
             sizes="(min-width: 1024px) 50vw, 100vw"
             className="object-cover"
             onError={() => markBroken(current.id)}

@@ -60,7 +60,7 @@ export function MapLocationField({ lat: initialLat, lng: initialLng }: { lat: nu
         <label className={label} htmlFor="maps-link">
           Enlace de Google Maps
         </label>
-        <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-foreground/40">
+        <div className="flex items-stretch overflow-hidden rounded-md border border-input bg-background focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
           <span className="flex items-center pl-3 text-muted-foreground">
             {resolving ? <Loader2 className="size-4 animate-spin" /> : <MapPin className="size-4" />}
           </span>

@@ -34,12 +34,20 @@
   --destructive-foreground: #ffffff;
   --border: var(--line);
   --input: var(--line);
-  --ring: rgba(184, 92, 50, 0.38);
+  /* Anillo de foco = acento de la tienda (ver --color-ring). Antes era terracota
+     fijo al 38 %: no seguía el color de cada tienda y apenas se veía. */
+  --ring: var(--accent);
   --radius: 3px;
 }
 
 /* Pantallas bajas (móvil horizontal, zoom alto): los paneles flotantes se desplazan enteros. */
 @custom-variant short (@media (max-height: 30rem));
+/* Sin tema oscuro: el sistema es crema y espresso siempre (DESIGN.md). Por
+   defecto Tailwind activa `dark:` con el modo oscuro del sistema operativo, y
+   los componentes del kit (input, button, badge) y algunos textos verdes se
+   pasaban a su versión oscura sobre la página clara. Así `dark:` solo aplica bajo
+   una clase .dark, que la app no pone. */
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
   --color-background: var(--background);
@@ -60,7 +68,9 @@
   --color-destructive-foreground: var(--destructive-foreground);
   --color-border: var(--border);
   --color-input: var(--input);
-  --color-ring: var(--ring);
+  /* Directo a --accent (no a --ring) para que `inline` lo resuelva en cada
+     elemento y tome el acento de la tienda puesto en [data-tenant]. */
+  --color-ring: var(--accent);
   --color-cream-mid: var(--cream-mid);
   --color-cream-dark: var(--cream-dark);
 
@@ -174,7 +184,9 @@ html {
     width: 100%;
   }
 
-  :where(button, a, [role="button"], [tabindex]):focus-visible {
+  /* Incluye campos: un input con outline-none y sin anillo propio deja sin foco
+     visible a quien navega con teclado. */
+  :where(button, a, [role="button"], [tabindex], input, textarea, select):focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
     border-radius: 2px;

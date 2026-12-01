@@ -356,7 +356,7 @@ export default async function SuperadminDashboard() {
         >
           {needsAttention.length === 0 ? (
             <p className="px-5 py-8 text-sm text-muted-foreground text-center">
-              🎉 Todo en orden: cobros al día y tiendas con actividad.
+              Todo en orden: cobros al día y tiendas con actividad.
             </p>
           ) : (
             needsAttention.map((t) => (

@@ -77,7 +77,7 @@ function StationCard({
         pointerEvents,
         willChange: "opacity, transform",
       }}
-      className="absolute inset-x-6 sm:inset-x-auto sm:left-10 lg:left-20 xl:left-28 bottom-12 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 max-w-[30rem] z-30"
+      className="absolute inset-x-6 sm:inset-x-auto sm:left-10 lg:left-20 xl:left-28 bottom-7 sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 max-w-[30rem] z-30"
     >
       {children}
     </motion.div>
@@ -238,9 +238,11 @@ export function ScrollStory({ content }: { content: HeroContent }) {
       style={{ height: "500vh", backgroundColor: "#110602" }}
     >
       {!hydrated && process.env.NEXT_PUBLIC_HERO_ENGINE !== "legacy" && <HeroLoader boot />}
-      {/* ── Sticky full-viewport stage ── */}
+      {/* ── Sticky full-viewport stage ──
+          En móvil y tableta el menú de arriba (sticky, 4rem) y la barra de abajo (fija, 4rem) tapan
+          la pantalla: el escenario ocupa solo el hueco que queda entre ambos, así el texto no se esconde. */}
       <div
-        className="sticky top-0 h-[100svh] w-full overflow-hidden"
+        className="sticky top-16 h-[calc(100svh-8rem-env(safe-area-inset-bottom))] lg:top-0 lg:h-[100svh] w-full overflow-hidden"
         style={{
           background:
             "radial-gradient(ellipse 85% 75% at 64% 48%, #341509 0%, #1c0904 52%, #0d0401 100%)",
@@ -477,7 +479,7 @@ export function ScrollStory({ content }: { content: HeroContent }) {
           <div className="mt-8 flex flex-wrap items-center gap-5">
             <Link
               href={content.ctaPrimaryHref}
-              className="group inline-flex items-center gap-3 px-7 py-4 text-xs uppercase tracking-[0.18em] font-semibold rounded-full transition-all duration-300 shadow-lg hover:scale-[1.02]"
+              className="group inline-flex items-center gap-3 px-7 py-4 text-xs uppercase tracking-[0.18em] font-semibold rounded-full transition-[scale] duration-300 shadow-lg hover:scale-[1.02]"
               style={{
                 backgroundColor: "var(--foreground)",
                 color: "var(--background)",
@@ -537,7 +539,7 @@ export function ScrollStory({ content }: { content: HeroContent }) {
 
         {/* ── Initial Scroll Cue ── */}
         <motion.div
-          className="absolute bottom-7 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 pointer-events-none z-30"
+          className="absolute bottom-7 left-1/2 -translate-x-1/2 hidden sm:flex flex-col items-center gap-2 pointer-events-none z-30"
           style={{ opacity: scrollCueOpacity }}
           aria-hidden="true"
         >

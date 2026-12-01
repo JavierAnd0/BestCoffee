@@ -36,7 +36,7 @@ export function MfaForm({ pending }: { pending: boolean }) {
               </p>
               <Link
                 href="/acceso"
-                className="mt-6 inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-accent text-accent-foreground text-sm font-medium hover:bg-accent/85 transition-all"
+                className="mt-6 inline-flex items-center justify-center gap-2 h-10 px-5 rounded-lg bg-accent text-accent-foreground text-sm font-medium hover:bg-accent/85 transition-colors"
               >
                 Pedir un enlace nuevo
               </Link>
@@ -96,7 +96,7 @@ export function MfaForm({ pending }: { pending: boolean }) {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-accent text-accent-foreground text-sm font-medium transition-all hover:bg-accent/85 active:translate-y-px disabled:opacity-70 disabled:pointer-events-none"
+                  className="w-full inline-flex items-center justify-center gap-2 h-10 rounded-lg bg-accent text-accent-foreground text-sm font-medium transition-[background-color,translate,opacity] hover:bg-accent/85 active:translate-y-px disabled:opacity-70 disabled:pointer-events-none"
                 >
                   {isPending ? (
                     <Loader2 className="size-4 animate-spin" aria-hidden />

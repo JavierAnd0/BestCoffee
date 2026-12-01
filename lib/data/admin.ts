@@ -537,39 +537,42 @@ function mapAdminSubscription(s: ApiAdminSubscription): AdminSubscriptionRow {
 
 // ── Public API ──────────────────────────────────────────────────────────────
 
-export async function getDashboardKpis(): Promise<AdminKpi[]> {
+// Los loaders del dashboard devuelven `null` si la API falla, para que la página
+// diga "no pudimos cargar" en vez de mostrar $0 o una lista vacía como si fueran datos.
+
+export async function getDashboardKpis(): Promise<AdminKpi[] | null> {
   if (env.useMocks) return ADMIN_KPIS;
   try {
     const data = await adminFetch<unknown>("/v1/admin/dashboard/kpis");
-    return mapApiKpis(data ?? {});
+    return data ? mapApiKpis(data) : null;
   } catch {
-    return mapApiKpis({});
+    return null;
   }
 }
 
-export async function getDashboardAlerts(): Promise<AdminAlert[]> {
+export async function getDashboardAlerts(): Promise<AdminAlert[] | null> {
   if (env.useMocks) return ADMIN_ALERTS;
   try {
     const raw = await adminFetch<unknown>("/v1/admin/dashboard/alerts");
-    if (!raw) return [];
+    if (!raw) return null;
     const arr: ApiAlertRaw[] = Array.isArray(raw)
       ? (raw as ApiAlertRaw[])
       : ((raw as Record<string, unknown>).items as ApiAlertRaw[] ?? []);
     return arr.map(mapApiAlert);
   } catch {
-    return [];
+    return null;
   }
 }
 
-export async function getSalesLast14d(): Promise<number[]> {
+export async function getSalesLast14d(): Promise<number[] | null> {
   if (env.useMocks) return SALES_LAST_14D;
   try {
     const raw = await adminFetch<unknown>("/v1/admin/dashboard/sales?days=14");
-    if (!raw) return Array(14).fill(0);
+    if (!raw) return null;
     const mapped = mapApiSales(raw);
     return mapped.length > 0 ? mapped : Array(14).fill(0);
   } catch {
-    return Array(14).fill(0);
+    return null;
   }
 }
 
@@ -601,17 +604,17 @@ export async function listAdminCustomers(q?: string): Promise<AdminCustomer[]> {
   }
 }
 
-export async function getRecentOrders(): Promise<AdminRecentOrder[]> {
+export async function getRecentOrders(): Promise<AdminRecentOrder[] | null> {
   if (env.useMocks) return ADMIN_RECENT_ORDERS;
   try {
     const api = await apiServer();
     const { data, error } = await api.GET("/v1/admin/orders", {
       params: { query: { limit: 5 } },
     });
-    if (error || !data) return [];
+    if (error || !data) return null;
     return items<ApiOrder>(data).slice(0, 5).map(mapOrder);
   } catch {
-    return [];
+    return null;
   }
 }
 

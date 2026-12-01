@@ -11,7 +11,7 @@ const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
 const MAX_BYTES = 8 * 1024 * 1024;
 
 const inputClass =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40";
+  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 /** Nombre de archivo seguro para la ruta en Blob ("Foto Café 1.JPG" → "foto-cafe-1.jpg"). */
 function safeFileName(name: string): string {

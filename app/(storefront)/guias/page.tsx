@@ -49,7 +49,7 @@ export default async function GuiasIndex() {
             <Link
               key={g.slug}
               href={`/guias/${g.slug}`}
-              className="group rounded-xl border border-border bg-background p-5 hover:border-foreground/30 hover:shadow-md transition-all flex flex-col"
+              className="group rounded-xl border border-border bg-background p-5 hover:border-foreground/30 hover:shadow-md transition-[border-color,box-shadow] flex flex-col"
             >
               <div className="relative aspect-[4/3] bg-muted rounded-lg mb-4 overflow-hidden">
                 <Image

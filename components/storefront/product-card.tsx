@@ -137,7 +137,7 @@ export function ProductCard({
               addItem(buildCartItem(product, cheapest, "ONCE"));
               open();
             }}
-            className="absolute bottom-3 right-3 z-10 h-8 w-8 rounded-sm bg-background/95 grid place-items-center shadow-md opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 ease-out hover:bg-foreground hover:text-background"
+            className="absolute bottom-3 right-3 z-10 h-8 w-8 rounded-sm bg-background/95 grid place-items-center shadow-md opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 pointer-coarse:opacity-100 pointer-coarse:translate-y-0 transition-[opacity,translate,color,background-color] duration-300 ease-out hover:bg-foreground hover:text-background"
           >
             <Plus className="size-3.5" strokeWidth={2} />
           </button>

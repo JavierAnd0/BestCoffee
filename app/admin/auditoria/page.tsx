@@ -34,7 +34,7 @@ const ACTION_LABEL: Record<string, string> = {
 };
 
 const FIELD =
-  "rounded-md border border-input bg-background px-3 h-9 text-sm outline-none focus-visible:border-foreground/40";
+  "rounded-md border border-input bg-background px-3 h-9 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 function href(filters: AuditFilters, extra?: Record<string, string>): string {
   const p = auditFiltersToSearch(filters);

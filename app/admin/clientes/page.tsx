@@ -36,7 +36,7 @@ export default async function AdminCustomersPage({
               defaultValue={q}
               placeholder="Buscar por nombre o email"
               aria-label="Buscar clientes por nombre o email"
-              className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-72 outline-none focus-visible:border-foreground/40"
+              className="rounded-md border border-input bg-background pl-8 pr-3 h-9 text-sm w-72 outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             />
           </form>
         }

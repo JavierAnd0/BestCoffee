@@ -52,7 +52,7 @@ export function ProfileForm({ customer }: { customer: MockCustomer }) {
             type="text"
             required
             defaultValue={customer.name}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </label>
 
@@ -65,7 +65,7 @@ export function ProfileForm({ customer }: { customer: MockCustomer }) {
             type="email"
             defaultValue={customer.email}
             readOnly
-            className="w-full rounded-md border border-input bg-muted/40 text-muted-foreground px-3 py-2 text-sm outline-none cursor-not-allowed"
+            className="w-full rounded-md border border-input bg-muted/40 text-muted-foreground px-3 py-2 text-sm cursor-not-allowed"
           />
         </label>
 
@@ -78,7 +78,7 @@ export function ProfileForm({ customer }: { customer: MockCustomer }) {
             type="tel"
             defaultValue={customer.phone}
             placeholder="+57 300 000 0000"
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           />
         </label>
 

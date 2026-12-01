@@ -937,6 +937,12 @@
 /* Celular y tableta: la maqueta queda fija arriba, reducida, mientras se tocan
    las tarjetas de abajo. Así cada toque se ve al instante. */
 @media (max-width: 999px) {
+  /* La franja crema de abajo solo puede pintar dentro de la rejilla: mientras la
+     maqueta no está fija, no tapa el texto de entrada que tiene encima. El recorte
+     es solo vertical (la maqueta sobresale a los lados) y deja aire abajo para las sombras. */
+  .buildGrid {
+    clip-path: inset(0 -100vw -80px -100vw);
+  }
   .preview {
     position: sticky;
     top: 70px;

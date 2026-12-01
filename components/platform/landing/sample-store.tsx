@@ -85,7 +85,7 @@ export function SampleStore({
           </div>
           {photo && (
             <div className={styles.shopPhoto}>
-              <Image src={photoSrc} alt="" fill sizes="(min-width: 1000px) 420px, 1px" priority={priority} />
+              <Image src={photoSrc} alt="" fill sizes="(min-width: 1000px) 420px, 1px" fetchPriority={priority ? "high" : undefined} loading={priority ? "eager" : undefined} />
             </div>
           )}
         </div>
@@ -95,7 +95,7 @@ export function SampleStore({
             {products.map((p) => (
               <div key={p.name} className={`${styles.prod} ${styles.appear}`}>
                 <div className={styles.prodImg}>
-                  <Image src={p.img} alt="" fill sizes="(min-width: 1000px) 180px, 30vw" priority={priority} />
+                  <Image src={p.img} alt="" fill sizes="(min-width: 1000px) 180px, 30vw" fetchPriority={priority ? "high" : undefined} loading={priority ? "eager" : undefined} />
                 </div>
                 <p className={styles.prodName}>{p.name}</p>
                 <p className={styles.prodPrice}>{p.price}</p>

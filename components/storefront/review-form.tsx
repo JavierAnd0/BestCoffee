@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { submitReviewAction, type ReviewFormState } from "@/lib/actions/reviews";
 
 const FIELD =
-  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-foreground/40";
+  "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 const LABEL = "block text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground mb-1.5";
 
 export function ReviewForm({
