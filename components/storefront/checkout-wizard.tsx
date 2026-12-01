@@ -15,7 +15,7 @@ import {
   Plus,
   AlertCircle,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { OrderSummary } from "./order-summary";
 import { useCart } from "./cart-context";
@@ -422,16 +422,11 @@ export function CheckoutWizard({
           Para proceder con el pago, agrega cafés en grano, mezclas de temporada o una suscripción desde nuestro catálogo.
         </p>
         <div className="mt-8">
-          {/* Un solo enlace con aspecto de botón (antes era un botón dentro de un enlace). */}
-          <Button
-            size="lg"
-            className="gap-2"
-            render={
-              <Link href="/catalogo">
-                Explorar cafés disponibles <ArrowRight className="size-4" />
-              </Link>
-            }
-          />
+          {/* Un enlace con aspecto de botón: navega, así que se anuncia como enlace
+              (Button con render le pondría role="button"). */}
+          <Link href="/catalogo" className={buttonVariants({ size: "lg", className: "gap-2" })}>
+            Explorar cafés disponibles <ArrowRight className="size-4" />
+          </Link>
         </div>
       </div>
     );
