@@ -1,6 +1,6 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { env } from "../env";
@@ -10,8 +10,8 @@ import {
   clearNeonAndLegacyCookies,
   setCustomerSessionCookies,
 } from "../auth/session-store";
-import { sendPasswordResetEmail } from "../email/resend";
 import { clientIpHeaders } from "@/lib/api/client-ip";
+import { turnstileField } from "@/lib/turnstile";
 
 export type AuthState = { error: string } | null;
 export type RegisterState = null | { error: string } | { success: true; message: string };
@@ -68,7 +68,7 @@ export async function loginAction(
         "Content-Type": "application/json",
         "X-Tenant-Slug": tenantSlug,
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, ...turnstileField(formData) }),
       cache: "no-store",
     });
   } catch {
@@ -142,7 +142,7 @@ export async function registerAction(
         "Content-Type": "application/json",
         "X-Tenant-Slug": tenantSlug,
       },
-      body: JSON.stringify({ email, password, name }),
+      body: JSON.stringify({ email, password, name, ...turnstileField(formData) }),
       cache: "no-store",
     });
   } catch {
@@ -182,33 +182,32 @@ export async function requestPasswordResetAction(
   const { email } = parsed.data;
 
   const tenantSlug = await resolveActiveTenantSlug();
-  const h = await headers();
-  const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3000";
-  const proto = h.get("x-forwarded-proto") || (host.includes("localhost") ? "http" : "https");
-  const origin = `${proto}://${host}`;
-
-  let backendHandled = false;
+  // El correo lo envía solo la API (con su límite de intentos y Turnstile).
+  // Antes, si la API lo rechazaba, se mandaba igual desde aquí por Resend: eso
+  // se saltaba ambos controles y permitía enviar correos a cualquier dirección.
+  let res: Response;
   try {
-    const res = await fetch(`${env.apiUrlInternal}/v1/auth/customer/forgot-password`, {
+    res = await fetch(`${env.apiUrlInternal}/v1/auth/customer/forgot-password`, {
       method: "POST",
       headers: {
         ...(await clientIpHeaders()),
         "Content-Type": "application/json",
         "X-Tenant-Slug": tenantSlug,
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, ...turnstileField(formData) }),
       cache: "no-store",
     });
-    if (res.ok) backendHandled = true;
   } catch {
-    // Fallback a envío por Resend
+    return { error: "No se pudo conectar con el servidor. Intenta de nuevo." };
   }
-
-  if (!backendHandled) {
-    await sendPasswordResetEmail({
-      to: email,
-      resetLink: `${origin}/login?email=${encodeURIComponent(email)}`,
-    });
+  if (res.status === 429) {
+    return { error: "Pediste varios correos seguidos. Espera un minuto antes de volver a intentarlo." };
+  }
+  if (res.status === 400) {
+    return { error: "No pudimos verificar que eres una persona. Vuelve a intentarlo." };
+  }
+  if (!res.ok) {
+    return { error: "No pudimos enviar el correo. Intenta de nuevo en un momento." };
   }
 
   return { sent: true };

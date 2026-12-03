@@ -9,6 +9,7 @@ import { registerAction, logoutAction, type RegisterState } from "@/lib/actions/
 import { authClient } from "@/lib/auth/client";
 import { AuthAside } from "../auth-aside";
 import { Tooltip } from "@/components/ui/tooltip";
+import { Turnstile } from "@/components/ui/turnstile";
 
 const PASSWORD_RULES = [
   { label: "Mínimo 8 caracteres", test: (p: string) => p.length >= 8 },
@@ -279,6 +280,8 @@ export default function RegistroPage() {
                     </Link>
                   </span>
                 </label>
+
+                <Turnstile resetKey={state} />
 
                 {/* Submit */}
                 <button

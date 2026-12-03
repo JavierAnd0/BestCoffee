@@ -4,6 +4,7 @@ import { useActionState, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { submitReviewAction, type ReviewFormState } from "@/lib/actions/reviews";
+import { Turnstile } from "@/components/ui/turnstile";
 
 const FIELD =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
@@ -97,6 +98,8 @@ export function ReviewForm({
           {state.error}
         </p>
       )}
+
+      <Turnstile resetKey={state} />
 
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" disabled={pending || rating === 0}>

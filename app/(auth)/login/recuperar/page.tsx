@@ -9,6 +9,7 @@ import {
   type PasswordResetState,
 } from "@/lib/actions/auth";
 import { AuthAside } from "../../auth-aside";
+import { Turnstile } from "@/components/ui/turnstile";
 
 export default function RecuperarPasswordPage() {
   const [state, dispatch, isPending] = useActionState<PasswordResetState, FormData>(
@@ -101,6 +102,8 @@ export default function RecuperarPasswordPage() {
                     <Mail className="size-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
                   </div>
                 </label>
+
+                <Turnstile resetKey={state} />
 
                 <button
                   type="submit"

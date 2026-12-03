@@ -2,6 +2,7 @@
 
 import { z } from "zod";
 import { customerFetch } from "../api/gateway";
+import { turnstileField } from "../turnstile";
 import { getCurrentTenant } from "../data/tenant";
 import { getVerifiedCustomerEmail } from "../data/reviews";
 
@@ -65,6 +66,7 @@ export async function submitReviewAction(
       rating: v.rating,
       ...(v.title && { title: v.title }),
       body: v.body,
+      ...turnstileField(formData),
     },
   });
   if (!res.ok) {

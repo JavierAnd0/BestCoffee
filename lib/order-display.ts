@@ -60,3 +60,27 @@ export function orderTimeline(o: DisplayOrder): TimelineStep[] {
     { label: "Entregado", state: o.status === "DELIVERED" ? "done" : "todo" },
   ];
 }
+
+/**
+ * Etiqueta del pedido en el panel de la tienda. A diferencia de la cuenta del
+ * cliente, un pedido ya despachado conserva "Enviado" aunque se cobre contra
+ * entrega (el pago va en su propia columna); lo que nunca se muestra es un
+ * pedido sin pagar como si estuviera listo para preparar.
+ */
+export function adminOrderBadge(o: {
+  status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+  paymentStatus?: "PAID" | "PENDING" | "FAILED" | "REFUNDED";
+  preparing?: boolean;
+}): { label: string; tone: string } {
+  if (o.status === "CANCELLED") return { label: ORDER_STATUS_LABEL.CANCELLED, tone: TONE.muted };
+  if (o.status === "SHIPPED") return { label: ORDER_STATUS_LABEL.SHIPPED, tone: TONE.sky };
+  if (o.status === "DELIVERED") return { label: ORDER_STATUS_LABEL.DELIVERED, tone: TONE.emerald };
+  const pay = o.paymentStatus ?? "PAID";
+  if (pay === "PENDING") return { label: "Pago pendiente", tone: TONE.amber };
+  if (pay === "FAILED") return { label: "Pago fallido", tone: TONE.red };
+  if (pay === "REFUNDED") return { label: "Reembolsado", tone: TONE.muted };
+  return o.preparing
+    ? { label: "En preparación", tone: TONE.sky }
+    : { label: "Por preparar", tone: TONE.amber };
+}
+

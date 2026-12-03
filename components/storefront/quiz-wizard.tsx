@@ -10,7 +10,6 @@ import { Roast } from "@/components/ui/roast";
 import { Badge } from "@/components/ui/badge";
 import { formatCop } from "@/lib/format";
 import { WasPrice } from "./sale-price";
-import { PRODUCTS } from "@/lib/mocks/products";
 import type { Product, ProductType } from "@/lib/types";
 import { Tooltip } from "@/components/ui/tooltip";
 
@@ -39,19 +38,23 @@ const EMPTY: Answers = {
 // Map flavor buckets to the product's free-form notes so scoring stays
 // resilient as the catalog grows.
 const FLAVOR_KEYWORDS: Record<FlavorBucket, string[]> = {
-  FRUITY: ["frutal", "frutas", "cítrico", "cereza", "durazno", "rojas"],
-  CHOCOLATE: ["chocolate", "cacao", "melaza", "caramelo", "nuez"],
-  FLORAL: ["jazmín", "floral", "té", "miel"],
-  SPICY: ["especiado", "tabaco", "panela"],
+  FRUITY: ["frutal", "fruta", "fruto", "cítric", "cereza", "durazno", "rojas", "rojos"],
+  CHOCOLATE: ["chocolate", "cacao", "melaza", "caramelo", "nuez", "almendra", "vainilla"],
+  FLORAL: ["jazmín", "floral", "flor", "té", "miel"],
+  SPICY: ["especia", "tabaco", "panela"],
 };
 
-// Method preferences roughly map onto roast bands.
+// Method preferences roughly map onto roast bands (tueste de 1 a 9).
 const METHOD_ROAST_BAND: Record<Method, [number, number]> = {
   FILTER: [2, 5],
   PRESS: [4, 7],
-  ESPRESSO: [5, 7],
+  ESPRESSO: [6, 9],
   COLD: [4, 7],
 };
+
+// Las insignias son texto libre de cada tienda ("Más vendido", "BESTSELLER"…).
+const isBestseller = (p: Product) =>
+  p.badges.some((b) => /m[aá]s vendido|bestseller/i.test(b));
 
 function score(product: Product, a: Answers): number {
   let s = 0;
@@ -80,7 +83,7 @@ function score(product: Product, a: Answers): number {
   if (a.flavors.length >= 2 && product.type === "SINGLE_ORIGIN") s += 1;
 
   // bestsellers nudge for the casual "rarely" drinker
-  if (a.frequency === "RARELY" && product.badges.includes("BESTSELLER")) s += 1;
+  if (a.frequency === "RARELY" && isBestseller(product)) s += 1;
 
   // form preference: most cards have multiple grinds; only nudge if all
   // variants are wholebean and the user wants ground (or vice versa).
@@ -93,9 +96,15 @@ function score(product: Product, a: Answers): number {
   return s;
 }
 
-function recommend(a: Answers): Product | null {
-  const ranked = PRODUCTS.map((p) => ({ p, s: score(p, a) })).sort((x, y) => y.s - x.s);
-  return ranked[0]?.p ?? null;
+/** Mejor café del catálogo real de la tienda para estas respuestas. */
+function recommend(products: Product[], a: Answers): Product | null {
+  const ranked = products
+    .filter((p) => p.type !== "ACCESSORY" && p.variants.length > 0)
+    .map((p) => ({ p, s: score(p, a) }))
+    .sort((x, y) => y.s - x.s);
+  const best = ranked[0];
+  // Quien pide descafeinado y la tienda no tiene: mejor no recomendar nada.
+  return best && best.s > -100 ? best.p : null;
 }
 
 const STEPS = ["frequency", "flavors", "method", "form", "caffeine"] as const;
@@ -103,13 +112,13 @@ type Step = (typeof STEPS)[number];
 
 const TOTAL = STEPS.length;
 
-export function QuizWizard() {
+export function QuizWizard({ products }: { products: Product[] }) {
   const [step, setStep] = useState(0);
   const [a, setA] = useState<Answers>(EMPTY);
   const [done, setDone] = useState(false);
 
   const current = STEPS[step];
-  const result = useMemo(() => (done ? recommend(a) : null), [done, a]);
+  const result = useMemo(() => (done ? recommend(products, a) : null), [done, a, products]);
 
   const next = () => (step < TOTAL - 1 ? setStep(step + 1) : setDone(true));
   const back = () => (step > 0 ? setStep(step - 1) : undefined);
@@ -121,7 +130,7 @@ export function QuizWizard() {
 
   const valid = isValid(current, a);
 
-  if (done && result) return <Result product={result} onReset={reset} />;
+  if (done) return result ? <Result product={result} onReset={reset} /> : <NoMatch onReset={reset} />;
 
   return (
     <div className="min-h-[calc(100vh-8rem)] grid place-items-center bg-background">
@@ -303,6 +312,30 @@ function Question({
         })}
       </div>
     </>
+  );
+}
+
+function NoMatch({ onReset }: { onReset: () => void }) {
+  return (
+    <div className="min-h-[calc(100vh-8rem)] grid place-items-center bg-background">
+      <div className="w-full max-w-xl px-4 sm:px-6 py-12 text-center">
+        <span className="size-14 rounded-full bg-foreground text-background grid place-items-center mx-auto mb-4">
+          <Coffee className="size-6" strokeWidth={1.5} />
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight">
+          No tenemos un café para esa combinación
+        </h1>
+        <p className="mt-4 text-sm text-muted-foreground">
+          Prueba con otras respuestas o mira todo el catálogo.
+        </p>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Button variant="outline" onClick={onReset}>
+            ↺ Rehacer el quiz
+          </Button>
+          <Button render={<Link href="/catalogo">Ver el catálogo</Link>} />
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -290,6 +290,59 @@ export default async function middleware(req: NextRequest) {
     }
   }
 
+  const renewed = isOperatorRoute ? await renewOperatorSession(req) : null;
+  const res = await routeRequest(req);
+  if (renewed) {
+    res.cookies.set(OPERATOR_COOKIE, renewed, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: OPERATOR_SESSION_MAX_AGE,
+    });
+  }
+  return res;
+}
+
+// ── Sesión de operador que se renueva con el uso ─────────────────────────────
+// La sesión dura 7 días; si el panel se usa y la sesión tiene más de un día, se
+// pide al backend una nueva de otros 7 días. Así solo se vuelve a pedir el
+// ingreso tras 7 días sin entrar. La impersonación (2 h) no se renueva.
+const OPERATOR_COOKIE = "bestcoffee-operator-session";
+const OPERATOR_SESSION_MAX_AGE = 60 * 60 * 24 * 7; // igual que SESSION_TTL del backend
+const RENEW_AFTER_S = 60 * 60 * 24;
+
+async function renewOperatorSession(req: NextRequest): Promise<string | null> {
+  if (req.cookies.get("bestcoffee-impersonation")?.value) return null;
+  const token = req.cookies.get(OPERATOR_COOKIE)?.value;
+  if (!token) return null;
+  // Solo para decidir si vale la pena pedir la renovación: la firma la
+  // comprueba el backend al renovar.
+  const claims = decodeJwtPayload(token) as { iat?: number; exp?: number } | null;
+  const now = Math.floor(Date.now() / 1000);
+  if (!claims?.iat || !claims.exp || claims.exp <= now) return null;
+  if (now - claims.iat < RENEW_AFTER_S) return null;
+
+  try {
+    const apiUrl =
+      process.env.API_URL_INTERNAL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+    const res = await fetch(`${apiUrl}/v1/auth/refresh`, {
+      method: "POST",
+      headers: { ...signedIpHeaders(requestIp(req)), Authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(2500),
+    });
+    if (!res.ok) return null;
+    const data = (await res.json()) as { accessToken?: unknown };
+    return typeof data.accessToken === "string" ? data.accessToken : null;
+  } catch {
+    // Backend no disponible: se sigue con la sesión actual, que aún vale.
+    return null;
+  }
+}
+
+async function routeRequest(req: NextRequest): Promise<NextResponse> {
+  const url = req.nextUrl;
   const hostHeader = req.headers.get("host") ?? "";
   const host = hostHeader.split(":")[0].toLowerCase();
 

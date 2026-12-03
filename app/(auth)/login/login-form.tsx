@@ -9,6 +9,7 @@ import { loginAction, logoutAction, type AuthState } from "@/lib/actions/auth";
 import { authClient } from "@/lib/auth/client";
 import { AuthAside } from "../auth-aside";
 import { Tooltip } from "@/components/ui/tooltip";
+import { Turnstile } from "@/components/ui/turnstile";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   state_mismatch:
@@ -168,6 +169,8 @@ export function LoginForm({
 
             {/* next drives redirect AND which auth endpoint to use */}
             <input type="hidden" name="next" value={next} />
+
+            <Turnstile resetKey={state} />
 
             <button
               type="submit"

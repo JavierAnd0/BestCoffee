@@ -13,6 +13,7 @@ import {
 } from "@/lib/data/admin";
 import { CommissionProposalBanner } from "@/components/admin/commission-proposal-banner";
 import { formatCop } from "@/lib/format";
+import { adminOrderBadge } from "@/lib/order-display";
 import { getCurrentTenant } from "@/lib/data/tenant";
 
 export const metadata: Metadata = { title: "Dashboard · Admin" };
@@ -20,12 +21,6 @@ export const metadata: Metadata = { title: "Dashboard · Admin" };
 /** Mercado de las tiendas: Colombia. */
 const TZ = "America/Bogota";
 
-const STATUS_LABEL: Record<string, string> = {
-  PROCESSING: "Procesando",
-  SHIPPED: "Enviado",
-  DELIVERED: "Entregado",
-  CANCELLED: "Cancelado",
-};
 
 const SEVERITY_ICON = {
   danger: OctagonAlert,
@@ -193,7 +188,14 @@ export default async function AdminDashboard() {
               >
                 <span className="font-medium text-sm">#{o.id}</span>
                 <span className="text-sm">{o.customer}</span>
-                <Badge variant="outline">{STATUS_LABEL[o.status]}</Badge>
+                {(() => {
+                  const badge = adminOrderBadge(o);
+                  return (
+                    <Badge variant="outline" className={badge.tone}>
+                      {badge.label}
+                    </Badge>
+                  );
+                })()}
                 <span className="text-sm font-semibold tabular-nums">
                   {formatCop(o.totalCents)}
                 </span>

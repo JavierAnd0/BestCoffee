@@ -3,18 +3,11 @@ import type { Metadata } from "next";
 import { Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { PageHeader } from "@/components/admin/page-header";
-import { listAdminOrders, type AdminPaymentStatus } from "@/lib/data/admin";
-import { ORDER_STATUS_LABEL, type OrderStatus } from "@/lib/mocks/account";
+import { listAdminOrders, type AdminOrderRow, type AdminPaymentStatus } from "@/lib/data/admin";
+import { adminOrderBadge } from "@/lib/order-display";
 import { formatCop, formatOrderCode } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pedidos · Admin" };
-
-const STATUS_TONE: Record<OrderStatus, string> = {
-  PROCESSING: "bg-amber-500/10 text-amber-700 border-amber-500/20",
-  SHIPPED: "bg-sky-500/10 text-sky-700 border-sky-500/20",
-  DELIVERED: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20",
-  CANCELLED: "bg-muted text-muted-foreground border-border",
-};
 
 const PAYMENT_LABEL: Record<AdminPaymentStatus, string> = {
   PAID: "Pagado",
@@ -31,12 +24,23 @@ const PAYMENT_TONE: Record<AdminPaymentStatus, { dot: string; text: string }> = 
   REFUNDED: { dot: "bg-muted-foreground/50", text: "text-muted-foreground" },
 };
 
-const FILTERS: { label: string; value?: OrderStatus }[] = [
+/** Falta cobrarlo: incluye lo despachado contra entrega que aún no se ha pagado. */
+const owesPayment = (o: AdminOrderRow) =>
+  o.status !== "CANCELLED" && (o.paymentStatus === "PENDING" || o.paymentStatus === "FAILED");
+
+// "Pago pendiente" y "Por preparar" separan lo que antes se mezclaba en
+// "Procesando": un pedido sin pagar no es trabajo de bodega todavía.
+const FILTERS: { label: string; value?: string; match?: (o: AdminOrderRow) => boolean }[] = [
   { label: "Todos" },
-  { label: "Procesando", value: "PROCESSING" },
-  { label: "Enviado", value: "SHIPPED" },
-  { label: "Entregado", value: "DELIVERED" },
-  { label: "Cancelado", value: "CANCELLED" },
+  { label: "Pago pendiente", value: "UNPAID", match: owesPayment },
+  {
+    label: "Por preparar",
+    value: "PROCESSING",
+    match: (o) => o.status === "PROCESSING" && o.paymentStatus === "PAID",
+  },
+  { label: "Enviado", value: "SHIPPED", match: (o) => o.status === "SHIPPED" },
+  { label: "Entregado", value: "DELIVERED", match: (o) => o.status === "DELIVERED" },
+  { label: "Cancelado", value: "CANCELLED", match: (o) => o.status === "CANCELLED" },
 ];
 
 export default async function AdminOrdersPage({
@@ -50,12 +54,11 @@ export default async function AdminOrdersPage({
   ]);
 
   const query = q?.trim().toLowerCase() ?? "";
-  const activeStatus = FILTERS.some((f) => f.value === status)
-    ? (status as OrderStatus)
-    : undefined;
+  const activeFilter = FILTERS.find((f) => f.value && f.value === status);
+  const activeStatus = activeFilter?.value;
 
   const rows = allOrders.filter((o) => {
-    if (activeStatus && o.status !== activeStatus) return false;
+    if (activeFilter?.match && !activeFilter.match(o)) return false;
     if (query) {
       return (
         String(o.id ?? "").toLowerCase().includes(query) ||
@@ -70,7 +73,7 @@ export default async function AdminOrdersPage({
     <div className="space-y-6">
       <PageHeader
         title="Pedidos"
-        description={`${rows.length} ${rows.length === 1 ? "pedido" : "pedidos"} · ${allOrders.filter((o) => o.paymentStatus === "PENDING" && o.status !== "CANCELLED").length} por confirmar pago`}
+        description={`${rows.length} ${rows.length === 1 ? "pedido" : "pedidos"} · ${allOrders.filter(owesPayment).length} por confirmar pago`}
         actions={
           <form method="GET" className="relative">
             {activeStatus && (
@@ -129,6 +132,7 @@ export default async function AdminOrdersPage({
           <tbody className="divide-y divide-border">
             {rows.map((o) => {
               const pay = PAYMENT_TONE[o.paymentStatus] ?? PAYMENT_TONE.REFUNDED;
+              const badge = adminOrderBadge(o);
               return (
                 <tr key={o.id} className="group relative hover:bg-muted/30 transition-colors">
                   <td className="px-4 py-3.5">
@@ -157,11 +161,8 @@ export default async function AdminOrdersPage({
                     </span>
                   </td>
                   <td className="px-4 py-3.5">
-                    <Badge
-                      variant="outline"
-                      className={STATUS_TONE[o.status] ?? "bg-muted text-muted-foreground border-border"}
-                    >
-                      {ORDER_STATUS_LABEL[o.status] ?? o.status}
+                    <Badge variant="outline" className={badge.tone}>
+                      {badge.label}
                     </Badge>
                   </td>
                   <td className="px-4 py-3.5 text-right text-xs text-muted-foreground whitespace-nowrap">

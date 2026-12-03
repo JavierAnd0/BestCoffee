@@ -96,6 +96,8 @@ export async function getFeaturedPack(): Promise<FeaturedPackContent | null> {
   // Sin precio propio de paquete: no hay ahorro que anunciar.
   const found = products.filter((p) => p !== null && p !== undefined);
   const priceCents = found.reduce((sum, p) => sum + cheapestPriceCents(p), 0);
+  // La foto sale de la tienda: la principal del primer producto que tenga una.
+  const image = found.find((p) => p.images.length > 0)?.images[0] ?? null;
   return {
     eyebrow: "Paquete destacado",
     title: bundle.title,
@@ -103,6 +105,8 @@ export async function getFeaturedPack(): Promise<FeaturedPackContent | null> {
     priceCents,
     bagsCount: found.length,
     productSlug: slugs[0] ?? "",
+    image,
+    products: found,
   };
 }
 

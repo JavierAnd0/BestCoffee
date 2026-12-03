@@ -206,11 +206,12 @@ export function BlogForm({ post, siteHost }: { post?: AdminBlogPost; siteHost: s
     fd.set("status", target);
     if (target === "published") fd.set("publishedAt", publishedAt);
     // Lo subido que ya no está en el artículo se limpia ahora.
+    // Lo que sigue en el artículo deja de ser "pendiente" ya, no al llegar la
+    // respuesta: si se sale del editor con el guardado en vuelo, la limpieza al
+    // desmontar borraba de Blob la portada que se acababa de guardar.
     for (const url of [...pendingImages.current]) {
-      if (!body.includes(url) && url !== coverUrl) {
-        pendingImages.current.delete(url);
-        void discardContentImageAction(url);
-      }
+      pendingImages.current.delete(url);
+      if (!body.includes(url) && url !== coverUrl) void discardContentImageAction(url);
     }
     startTransition(() => dispatch(fd));
   }
