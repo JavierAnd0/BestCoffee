@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
-import { Search, User, ShoppingBag, Menu, X } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Search, User, ShoppingBag, Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { useCart } from "./cart-context";
 import type { TenantFeatures, TenantBranding } from "@/lib/types";
@@ -28,21 +28,148 @@ function buildLinks(features?: TenantFeatures, pages?: Pages) {
     ...(has("tiendas") ? [{ href: "/tiendas", label: "Tiendas" }] : []),
   ];
 
-  const right: NavLink[] = blog ? [{ href: "/blog", label: "Aprende" }] : [];
+  // "Aprende" agrupa lo mismo que su columna del pie: guías y blog.
+  const learn: NavLink[] = [
+    { href: "/guias", label: "Guías de preparación" },
+    ...(blog ? [{ href: "/blog", label: "Blog" }] : []),
+  ];
 
-  const mobile: NavLink[] = [
+  const mobile: MobileItem[] = [
     ...(catalog ? [{ href: "/catalogo", label: "Catálogo" }] : []),
     ...(subs ? [{ href: "/suscripciones", label: "Suscripciones" }] : []),
     ...(catalog ? [{ href: "/quiz", label: "Encuentra tu café" }] : []),
-    ...(blog ? [{ href: "/blog", label: "Blog" }] : []),
-    { href: "/guias", label: "Guías de preparación" },
+    { group: "Aprende", links: learn },
     ...(has("tiendas") ? [{ href: "/tiendas", label: "Tiendas" }] : []),
     ...(has("historia") ? [{ href: "/historia", label: "Nuestra historia" }] : []),
     ...(has("impacto") ? [{ href: "/impacto", label: "Impacto" }] : []),
     ...(has("mayoristas") ? [{ href: "/mayoristas", label: "Mayoristas" }] : []),
   ];
 
-  return { left, right, mobile };
+  return { left, learn, mobile };
+}
+
+type MobileItem = NavLink | { group: string; links: NavLink[] };
+
+/**
+ * "Aprende" en el menú de escritorio: se abre al pasar el mouse o con clic
+ * (teclado y táctil), y se cierra con Esc, al hacer clic fuera o al navegar.
+ */
+function LearnMenu({
+  links,
+  isActive,
+}: {
+  links: NavLink[];
+  isActive: (href: string) => boolean;
+}) {
+  const pathname = usePathname();
+  // Se guarda en qué página se abrió: al navegar queda cerrado sin un efecto.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const setOpen = (v: boolean | ((prev: boolean) => boolean)) =>
+    setOpenAt((prev) => {
+      const next = typeof v === "function" ? v(prev === pathname) : v;
+      return next ? pathname : null;
+    });
+  const wrapper = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Si el mouse ya lo abrió al pasar, el clic que sigue no debe cerrarlo.
+  const openedByHover = useRef(false);
+  const active = links.some((l) => isActive(l.href));
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!wrapper.current?.contains(e.target as Node)) setOpenAt(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpenAt(null);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  useEffect(() => () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+  }, []);
+
+  const cancelClose = () => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  };
+
+  return (
+    <div
+      ref={wrapper}
+      className="relative"
+      onPointerEnter={(e) => {
+        if (e.pointerType !== "mouse") return;
+        cancelClose();
+        if (!open) openedByHover.current = true;
+        setOpen(true);
+      }}
+      onPointerLeave={(e) => {
+        if (e.pointerType !== "mouse") return;
+        cancelClose();
+        openedByHover.current = false;
+        closeTimer.current = setTimeout(() => setOpen(false), 150);
+      }}
+      onBlur={(e) => {
+        if (!wrapper.current?.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        aria-expanded={open}
+        aria-controls="menu-aprende"
+        onClick={() => {
+          if (openedByHover.current) {
+            openedByHover.current = false;
+            setOpen(true);
+            return;
+          }
+          setOpen((v) => !v);
+        }}
+        data-active={active}
+        className="editorial-nav-link shrink-0 whitespace-nowrap text-foreground/85 font-medium cursor-pointer"
+      >
+        <span className="inline-flex items-center gap-1">
+          Aprende
+          <ChevronDown
+            aria-hidden
+            className={`size-3.5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          />
+        </span>
+      </button>
+      {open && (
+        <ul
+          id="menu-aprende"
+          className="absolute right-0 top-full z-40 mt-2 min-w-56 border border-line bg-background py-1.5 shadow-lg animate-in fade-in slide-in-from-top-1 duration-150"
+        >
+          {links.map((l) => (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                data-active={isActive(l.href)}
+                aria-current={isActive(l.href) ? "page" : undefined}
+                onClick={() => setOpen(false)}
+                className="editorial-select-row flex px-4 py-2.5 text-sm text-foreground"
+              >
+                <span>{l.label}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 export function Header({
@@ -61,7 +188,7 @@ export function Header({
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const { left: LEFT_LINKS, right: RIGHT_LINKS, mobile: MOBILE_LINKS } =
+  const { left: LEFT_LINKS, learn: LEARN_LINKS, mobile: MOBILE_ITEMS } =
     buildLinks(features, branding?.pages);
   // Catálogo de solo lectura (STARTER): sin carrito. Cuentas de cliente: PRO+.
   const showCart = features?.checkout ?? true;
@@ -128,16 +255,7 @@ export function Header({
             <Logo size={22} brand={brand} logoUrl={branding?.logoUrl} />
           </div>
           <div className="flex items-center justify-end gap-3 text-sm">
-            {RIGHT_LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                data-active={isLinkActive(l.href)}
-                className="editorial-nav-link shrink-0 whitespace-nowrap text-foreground/85 font-medium"
-              >
-                <span>{l.label}</span>
-              </Link>
-            ))}
+            <LearnMenu links={LEARN_LINKS} isActive={isLinkActive} />
             <Tooltip content="Buscar">
               <button
                 type="button"
@@ -232,20 +350,39 @@ export function Header({
             </Tooltip>
           </div>
           <nav className="px-4 py-6 divide-y divide-border">
-            {MOBILE_LINKS.map((l, idx) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                data-active={isLinkActive(l.href)}
-                onClick={() => setMenuOpen(false)}
-                className="editorial-select-row flex items-center justify-between px-3 py-3 text-base text-foreground"
-              >
-                <span>{l.label}</span>
-                <span className="text-xs tabular-nums opacity-60">
-                  {String(idx + 1).padStart(2, "0")}
-                </span>
-              </Link>
-            ))}
+            {(() => {
+              let n = 0;
+              const row = (l: NavLink, sub = false) => (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  data-active={isLinkActive(l.href)}
+                  aria-current={isLinkActive(l.href) ? "page" : undefined}
+                  onClick={() => setMenuOpen(false)}
+                  className={`editorial-select-row flex items-center justify-between py-3 text-base text-foreground ${sub ? "pl-7 pr-3" : "px-3"}`}
+                >
+                  <span>{l.label}</span>
+                  <span className="text-xs tabular-nums opacity-60">
+                    {String(++n).padStart(2, "0")}
+                  </span>
+                </Link>
+              );
+              return MOBILE_ITEMS.map((item) =>
+                "group" in item ? (
+                  <div key={item.group} role="group" aria-labelledby="menu-movil-aprende">
+                    <p
+                      id="menu-movil-aprende"
+                      className="px-3 pt-4 pb-1 text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground"
+                    >
+                      {item.group}
+                    </p>
+                    {item.links.map((l) => row(l, true))}
+                  </div>
+                ) : (
+                  row(item)
+                ),
+              );
+            })()}
             {showAccount && (
               <Link
                 href="/cuenta"
