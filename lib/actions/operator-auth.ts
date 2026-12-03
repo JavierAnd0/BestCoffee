@@ -4,6 +4,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { env } from "../env";
 import { clientIpHeaders } from "@/lib/api/client-ip";
+import { turnstileField } from "@/lib/turnstile";
 import { getTenantSlug } from "@/lib/tenant";
 import { platformOrigin } from "@/lib/platform-urls";
 
@@ -33,11 +34,14 @@ export async function requestOperatorMagicLink(
         "Content-Type": "application/json",
         ...(tenantSlug && { "X-Tenant-Slug": tenantSlug }),
       },
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, ...turnstileField(formData) }),
       cache: "no-store",
     });
   } catch {
     return { error: "No pudimos conectar con el servidor. Inténtalo de nuevo en un momento." };
+  }
+  if (res.status === 400) {
+    return { error: "No pudimos verificar que eres una persona. Vuelve a intentarlo." };
   }
   if (res.status === 429) {
     return { error: "Pediste varios enlaces seguidos. Espera un minuto antes de volver a intentarlo." };

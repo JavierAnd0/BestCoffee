@@ -21,7 +21,8 @@ export const FREQUENCIES = [
 
 /** Ahorro real de la variante (precio de suscripción frente a compra única). */
 function subscriptionTitle(onceCents: number, subCents: number): string {
-  const pct = onceCents > 0 ? Math.floor((1 - subCents / onceCents) * 100) : 0;
+  // 1 - 28.800/32.000 da 0,0999… en coma flotante: sin el margen, floor mostraba 9 %.
+  const pct = onceCents > 0 ? Math.floor((1 - subCents / onceCents) * 100 + 1e-9) : 0;
   return pct > 0 ? `Suscripción · ahorra ${pct}%` : "Suscripción";
 }
 
@@ -153,7 +154,7 @@ export function BuyBlock({
           </Button>
         </div>
         <p className="text-xs text-muted-foreground text-center">
-          Envío gratis en compras superiores a $120.000 COP
+          Envío gratis en pedidos desde {formatCop(cart.freeShippingThresholdCents)}
         </p>
       </div>
     );
@@ -256,7 +257,7 @@ export function BuyBlock({
         </Button>
       </div>
       <p className="text-xs text-muted-foreground text-center">
-        Envío gratis en pedidos +$45.000 · Tostado bajo pedido
+        Envío gratis en pedidos desde {formatCop(cart.freeShippingThresholdCents)} · Tostado bajo pedido
       </p>
 
       {/* Mobile sticky buy — visible only on small screens, lifted above the

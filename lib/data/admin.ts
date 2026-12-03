@@ -106,6 +106,8 @@ function mapOrder(o: ApiOrder): AdminRecentOrder {
     customer: o.customer?.name ?? o.customer?.email ?? "—",
     totalCents: o.totalCents ?? o.total ?? 0,
     status: ADMIN_ORDER_STATUS_MAP[o.status ?? ""] ?? "PROCESSING",
+    paymentStatus: toPaymentStatus(o.paymentStatus),
+    preparing: o.status === "PREPARING",
     createdAt: ago(o.createdAt),
   } as AdminRecentOrder;
 }
@@ -131,8 +133,19 @@ function formatShortDate(iso?: string | null): string | undefined {
     day: "numeric",
     month: "short",
     year: "numeric",
-    timeZone: "UTC",
+    // El cupón vence a las 23:59 de Bogotá (04:59 UTC del día siguiente): en
+    // UTC se mostraba un día después del elegido.
+    timeZone: "America/Bogota",
   });
+}
+
+/** Estado real del cupón: el interruptor no basta si ya venció o se agotó. */
+function discountStatus(d: ApiDiscountCode, now = Date.now()): AdminDiscountCode["status"] {
+  if (!d.active) return "INACTIVE";
+  if (d.endsAt && new Date(d.endsAt).getTime() < now) return "EXPIRED";
+  if (d.maxRedemptions && (d.timesRedeemed ?? 0) >= d.maxRedemptions) return "EXHAUSTED";
+  if (d.startsAt && new Date(d.startsAt).getTime() > now) return "SCHEDULED";
+  return "ACTIVE";
 }
 
 function mapDiscount(d: ApiDiscountCode): AdminDiscountCode {
@@ -150,6 +163,7 @@ function mapDiscount(d: ApiDiscountCode): AdminDiscountCode {
     usesLimit: d.maxRedemptions ?? undefined,
     expiresAt: formatShortDate(d.endsAt) ?? "Sin vencimiento",
     active: d.active,
+    status: discountStatus(d),
   };
 }
 
@@ -431,6 +445,8 @@ export interface AdminOrderRow {
   totalCents: number;
   status: "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
   paymentStatus: AdminPaymentStatus;
+  /** La API distingue Recibido de En preparación; la lista agrupa ambos. */
+  preparing: boolean;
   createdAt: string;
   fromSub: boolean;
 }
@@ -456,6 +472,7 @@ function mapAdminOrderRow(o: ApiAdminOrder): AdminOrderRow {
     totalCents: o.totalCents ?? o.total ?? 0,
     status: ADMIN_ORDER_STATUS_MAP[o.status ?? ""] ?? "PROCESSING",
     paymentStatus: toPaymentStatus(o.paymentStatus),
+    preparing: o.status === "PREPARING",
     createdAt: ago(o.createdAt),
     fromSub: o.fromSubscription ?? Boolean(o.subscriptionId),
   };
@@ -626,6 +643,7 @@ export async function listAdminOrders(): Promise<AdminOrderRow[]> {
       totalCents: o.totalCents,
       status: o.status,
       paymentStatus: "PAID" as const,
+      preparing: false,
       createdAt: o.createdAt,
       fromSub: false,
     }));

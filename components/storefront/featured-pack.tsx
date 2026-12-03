@@ -4,14 +4,26 @@ import Link from "next/link";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { formatCop } from "@/lib/format";
-import type { FeaturedPackContent } from "@/lib/types";
+import type { FeaturedPackContent, Product, ProductImage, ProductVariant } from "@/lib/types";
+import { buildCartItem, useCart } from "./cart-context";
 
-function ImageBlock({ title }: { title: string }) {
+/** La variante con la que se calcula el precio del paquete: la más barata de cada producto. */
+function cheapestVariant(p: Product): ProductVariant | undefined {
+  return p.variants.reduce<ProductVariant | undefined>(
+    (min, v) => (!min || v.priceOneTimeCents < min.priceOneTimeCents ? v : min),
+    undefined,
+  );
+}
+
+// Sin fotos en los productos del paquete se usa la foto genérica de la plataforma.
+const FALLBACK_IMAGE = "/img/molienda-barista.jpg";
+
+function ImageBlock({ title, image }: { title: string; image?: ProductImage | null }) {
   return (
     <div className="absolute inset-0 bg-neutral-900 overflow-hidden">
       <Image
-        src="/img/molienda-barista.jpg"
-        alt={title}
+        src={image?.url || FALLBACK_IMAGE}
+        alt={image?.alt || title}
         fill
         sizes="(min-width: 1024px) 50vw, 100vw"
         className="object-cover object-center scale-[1.02] hover:scale-105 transition-transform duration-1000 ease-out"
@@ -35,6 +47,18 @@ function ImageBlock({ title }: { title: string }) {
 }
 
 export function FeaturedPack({ content }: { content: FeaturedPackContent }) {
+  const cart = useCart();
+  const lines = (content.products ?? []).flatMap((product) => {
+    const variant = cheapestVariant(product);
+    return variant ? [buildCartItem(product, variant, "ONCE")] : [];
+  });
+  const addPack = () => {
+    for (const line of lines) cart.addItem({ ...line, qty: 1 });
+    cart.open();
+  };
+  const ctaClass =
+    "mt-8 group inline-flex items-center gap-3 text-sm font-medium tracking-wide w-fit border-b border-foreground/25 pb-1 hover:border-foreground transition-colors duration-200";
+
   return (
     <section className="overflow-hidden">
       <div className="grid lg:grid-cols-[1fr_480px] xl:grid-cols-[1fr_520px]">
@@ -48,7 +72,7 @@ export function FeaturedPack({ content }: { content: FeaturedPackContent }) {
           transition={{ duration: 1.1, ease: [0.16, 1, 0.3, 1] }}
           aria-label={`Imagen de ${content.title}`}
         >
-          <ImageBlock title={content.title} />
+          <ImageBlock title={content.title} image={content.image} />
         </motion.div>
 
         {/* ── Text side ── */}
@@ -80,13 +104,17 @@ export function FeaturedPack({ content }: { content: FeaturedPackContent }) {
             </span>
           </div>
 
-          <Link
-            href={`/p/${content.productSlug}`}
-            className="mt-8 group inline-flex items-center gap-3 text-sm font-medium tracking-wide w-fit border-b border-foreground/25 pb-1 hover:border-foreground transition-colors duration-200"
-          >
-            Agregar al carrito
-            <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-          </Link>
+          {lines.length > 0 ? (
+            <button type="button" onClick={addPack} className={ctaClass}>
+              Agregar {lines.length === 1 ? "al carrito" : `las ${lines.length} al carrito`}
+              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </button>
+          ) : (
+            <Link href={`/p/${content.productSlug}`} className={ctaClass}>
+              Ver el producto
+              <span className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </Link>
+          )}
         </motion.div>
       </div>
     </section>

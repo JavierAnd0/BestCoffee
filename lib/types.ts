@@ -173,6 +173,10 @@ export interface FeaturedPackContent {
   priceCents: number;
   bagsCount: number;
   productSlug: string;
+  /** Foto del bloque: la principal del primer producto del paquete que tenga una. */
+  image?: ProductImage | null;
+  /** Productos del paquete: el botón los agrega todos al carrito. */
+  products?: Product[];
 }
 
 export interface Review {

@@ -475,6 +475,16 @@ export async function createDiscountCodeAction(
   if (type === "PERCENTAGE" && rawValue > 100) {
     return { ok: false, error: "Un porcentaje no puede pasar de 100." };
   }
+  if (endsAtRaw) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(endsAtRaw)) {
+      return { ok: false, error: "La fecha de vencimiento no es válida." };
+    }
+    // Hoy en Colombia: un cupón que vence hoy sigue sirviendo hasta las 23:59.
+    const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Bogota" }).format(new Date());
+    if (endsAtRaw < today) {
+      return { ok: false, error: "La fecha de vencimiento ya pasó: elige hoy o una fecha futura." };
+    }
+  }
   const maxRedemptions = maxRaw ? Number(maxRaw) : undefined;
   if (maxRedemptions !== undefined && (!Number.isInteger(maxRedemptions) || maxRedemptions < 1)) {
     return { ok: false, error: "El límite de usos debe ser un número entero mayor que 0." };

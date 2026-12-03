@@ -5,6 +5,20 @@ import { listDiscountCodes } from "@/lib/data/admin";
 import { PromoCreateDialog } from "./promo-create-dialog";
 import { PromoRowActions } from "./promo-row-actions";
 
+const MUTED = "bg-muted text-muted-foreground border-border";
+// "Vencido" y "Agotado" ya no se aceptan en el checkout aunque el interruptor siga encendido.
+const STATUS = {
+  ACTIVE: { label: "Activo", tone: "bg-emerald-500/10 text-emerald-700 border-emerald-500/20", hint: undefined },
+  INACTIVE: { label: "Inactivo", tone: MUTED, hint: undefined },
+  EXPIRED: { label: "Vencido", tone: MUTED, hint: "Ya pasó su fecha de vencimiento: el checkout lo rechaza." },
+  EXHAUSTED: { label: "Agotado", tone: MUTED, hint: "Llegó a su límite de usos." },
+  SCHEDULED: {
+    label: "Programado",
+    tone: "bg-sky-500/10 text-sky-700 border-sky-500/20",
+    hint: "Todavía no empieza su vigencia.",
+  },
+} as const;
+
 export const metadata: Metadata = { title: "Promociones · Admin" };
 
 const TYPE_LABEL: Record<string, string> = {
@@ -55,16 +69,14 @@ export default async function AdminPromosPage() {
                 </td>
                 <td className="px-4 py-3 text-xs text-muted-foreground">{d.expiresAt}</td>
                 <td className="px-4 py-3">
-                  <Badge
-                    variant="outline"
-                    className={
-                      d.active
-                        ? "bg-emerald-500/10 text-emerald-700 border-emerald-500/20"
-                        : "bg-muted text-muted-foreground border-border"
-                    }
-                  >
-                    {d.active ? "Activo" : "Inactivo"}
-                  </Badge>
+                  {(() => {
+                    const st = STATUS[d.status ?? (d.active ? "ACTIVE" : "INACTIVE")];
+                    return (
+                      <Badge variant="outline" className={st.tone} title={st.hint}>
+                        {st.label}
+                      </Badge>
+                    );
+                  })()}
                 </td>
                 <td className="px-4 py-3">
                   <PromoRowActions id={d.id} code={d.code} active={d.active} />

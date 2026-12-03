@@ -107,6 +107,22 @@ export function AdminOrderDetailClient({ order }: { order: AdminOrderDetailData 
     });
   };
 
+  // Sin pago confirmado el pedido se puede avanzar igual (contra entrega), pero
+  // nunca sin que el vendedor lo decida: antes se preparaba sin darse cuenta.
+  const unpaid = status !== "CANCELLED" && paymentStatus !== "PAID";
+  const advance = (target: AdminOrderDetailData["status"]) => {
+    if (
+      unpaid &&
+      (target === "PREPARING" || target === "SHIPPED") &&
+      !window.confirm(
+        "Este pedido todavía no tiene el pago confirmado. ¿Avanzarlo igual? Hazlo solo si se cobra contra entrega.",
+      )
+    ) {
+      return;
+    }
+    handleUpdate(target === "SHIPPED" ? { status: target, trackingNumber } : { status: target });
+  };
+
   const handleMarkPaid = () => {
     setPaidError(null);
     startTransition(async () => {
@@ -151,7 +167,7 @@ export function AdminOrderDetailClient({ order }: { order: AdminOrderDetailData 
               size="sm"
               onClick={() => window.print()}
             >
-              Imprimir guía
+              Imprimir pedido
             </Button>
             {status !== "DELIVERED" && status !== "CANCELLED" && (
               <Button
@@ -173,14 +189,9 @@ export function AdminOrderDetailClient({ order }: { order: AdminOrderDetailData 
             {nextStatus && (
               <Button
                 size="sm"
+                variant={unpaid && status === "RECEIVED" ? "outline" : "default"}
                 disabled={isPending}
-                onClick={() =>
-                  handleUpdate(
-                    nextStatus === "SHIPPED"
-                      ? { status: nextStatus, trackingNumber }
-                      : { status: nextStatus },
-                  )
-                }
+                onClick={() => advance(nextStatus)}
               >
                 {isPending && <Loader2 className="size-3.5 animate-spin mr-1" />}
                 {NEXT_LABEL[status]}
@@ -210,6 +221,15 @@ export function AdminOrderDetailClient({ order }: { order: AdminOrderDetailData 
         {status === "CANCELLED" && (
           <p className="mb-4 text-sm text-destructive">Este pedido está cancelado.</p>
         )}
+        {unpaid && (status === "RECEIVED" || status === "PREPARING") && (
+          <p className="mb-4 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800">
+            <strong className="font-semibold">
+              {paymentStatus === "FAILED" ? "El pago no se completó." : "Pago pendiente."}
+            </strong>{" "}
+            Confirma el pago en la sección Pago antes de preparar el pedido. Si se cobra contra
+            entrega, puedes avanzarlo igual.
+          </p>
+        )}
         <div className="flex items-center justify-between gap-2">
           {STATUSES.map((s, i) => (
             <button
@@ -217,9 +237,7 @@ export function AdminOrderDetailClient({ order }: { order: AdminOrderDetailData 
               type="button"
               // Solo el siguiente paso es válido; los demás los rechaza la API.
               disabled={isPending || s !== nextStatus}
-              onClick={() =>
-                handleUpdate(s === "SHIPPED" ? { status: s, trackingNumber } : { status: s })
-              }
+              onClick={() => advance(s)}
               className="flex-1 flex flex-col items-center cursor-pointer disabled:cursor-default group"
             >
               <div

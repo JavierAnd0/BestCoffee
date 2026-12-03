@@ -8,6 +8,7 @@ import {
   requestOperatorMagicLink,
   type MagicLinkState,
 } from "@/lib/actions/operator-auth";
+import { Turnstile } from "@/components/ui/turnstile";
 
 export function AccesoForm({ notice, defaultEmail }: { notice?: string; defaultEmail?: string }) {
   const [state, dispatch, isPending] = useActionState<MagicLinkState, FormData>(
@@ -84,6 +85,8 @@ export function AccesoForm({ notice, defaultEmail }: { notice?: string; defaultE
                   className="w-full rounded-md border border-input bg-card px-3.5 py-2.5 text-sm outline-none placeholder:text-muted-foreground/50 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 transition-shadow"
                 />
               </label>
+
+              <Turnstile resetKey={state} />
 
               <button
                 type="submit"

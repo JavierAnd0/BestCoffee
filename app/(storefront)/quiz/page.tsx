@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { QuizWizard } from "@/components/storefront/quiz-wizard";
 import { requireFeature } from "@/lib/data/feature-guard";
+import { listCoffees } from "@/lib/data/products";
 
 export const metadata: Metadata = {
   title: "Quiz · Encuentra tu café",
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
 export default async function QuizPage() {
   // El quiz recomienda productos del catálogo.
   await requireFeature("catalog");
-  return <QuizWizard />;
+  return <QuizWizard products={await listCoffees()} />;
 }

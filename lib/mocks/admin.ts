@@ -51,6 +51,9 @@ export interface AdminRecentOrder {
   customer: string;
   totalCents: number;
   status: "PROCESSING" | "SHIPPED" | "DELIVERED";
+  /** Sin dato (datos de ejemplo) se toma como pagado. */
+  paymentStatus?: "PAID" | "PENDING" | "FAILED" | "REFUNDED";
+  preparing?: boolean;
   createdAt: string;
 }
 
@@ -90,6 +93,8 @@ export interface AdminDiscountCode {
   usesLimit?: number;
   expiresAt?: string;
   active: boolean;
+  /** Lo que de verdad pasa en el checkout (sin dato: según `active`). */
+  status?: "ACTIVE" | "INACTIVE" | "EXPIRED" | "EXHAUSTED" | "SCHEDULED";
 }
 
 export const ADMIN_DISCOUNTS: AdminDiscountCode[] = [
